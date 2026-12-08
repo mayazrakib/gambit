@@ -135,7 +135,14 @@ class ProviderHttp:
                             2.0,
                             remaining
                         ),
-                        headers={**({'Authorization': 'Bearer ' + os.environ['GAMBIT_LICHESS_TOKEN']} if provider == 'explorer' and os.environ.get('GAMBIT_LICHESS_TOKEN') else {}), 'Accept': 'application/x-chess-pgn' if is_text else 'application/json'}
+                        headers={
+                            **(
+                                {'Authorization': 'Bearer ' + os.environ['GAMBIT_LICHESS_TOKEN']}
+                                if provider == 'explorer' and os.environ.get('GAMBIT_LICHESS_TOKEN')
+                                else {}
+                            ),
+                            'Accept': 'application/x-chess-pgn' if is_text else 'application/json'
+                        }
                     ) as response:
                         if response.status_code == 429:
                             retry = response.headers.get(
