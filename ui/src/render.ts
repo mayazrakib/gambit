@@ -1,8 +1,8 @@
-import type { ChessboardElement, } from "@mayazrakib/chessboard";
+import type { ChessboardElement } from "@mayazrakib/chessboard";
 
-import type { LiveGame, } from "./types";
+import type { LiveGame } from "./types";
 
-import { get_element, } from "./api";
+import { get_element } from "./api";
 
 type RenderState = {
     position: string;
@@ -19,7 +19,7 @@ const RENDER_STATES = new WeakMap<
 export function mark_pending_move(board: ChessboardElement): void {
     board.set_annotations(
         [],
-        "gambit",
+        "gambit"
     );
 
     board.set_options({ interactive: false });
@@ -39,7 +39,7 @@ export function get_strength_label(game: LiveGame): string {
 
 export function render_game(
     game: LiveGame,
-    board: ChessboardElement,
+    board: ChessboardElement
 ): void {
     get_element("#board_empty").hidden = true;
 
@@ -51,7 +51,7 @@ export function render_game(
 
         const can_advance = game.history.length === current.length + 1 && current.every((
             move,
-            index,
+            index
         ) => move === game.history[index]);
 
         if (can_advance) {
@@ -66,7 +66,7 @@ export function render_game(
     if (previous?.annotations !== annotation_key || previous.position !== position_key) {
         board.set_annotations(
             game.annotations,
-            "gambit",
+            "gambit"
         );
     }
 
@@ -86,7 +86,7 @@ export function render_game(
             annotations: annotation_key,
             interactive: is_player_turn,
             playable_color: game.player_color
-        },
+        }
     );
 
     get_element("#opponent_summary").textContent = `${get_strength_label(game)} · ${game.settings.think_time_ms / 1000}s time cap`;
@@ -96,7 +96,7 @@ export function render_game(
 
     get_element("#engine_status").classList.toggle(
         "is_thinking",
-        !is_player_turn && !game.is_game_over,
+        !is_player_turn && !game.is_game_over
     );
 
     get_element("#position_status").textContent = game.is_game_over ? `${game.result} · ${game.termination}` : `${is_player_turn ? "Your turn." : "Stockfish to move."}${game.is_check ? " Check." : ""}`;
@@ -150,7 +150,7 @@ function render_history(game: LiveGame): void {
             row.append(
                 number,
                 white,
-                black,
+                black
             );
 
             list.append(row);
@@ -161,7 +161,7 @@ function render_history(game: LiveGame): void {
 
         cell.classList.toggle(
             "latest_move",
-            index === game.moves.length - 1,
+            index === game.moves.length - 1
         );
     }
 

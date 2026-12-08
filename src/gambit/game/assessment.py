@@ -16,7 +16,7 @@ ACCEPTABLE_LOSS_CP = 30
 COMPACT_VARIATION_PLIES = 4
 FULL_VARIATION_PLIES = 24
 
-@dataclass(frozen=True,)
+@dataclass(frozen=True)
 class CandidateEvidence:
     move_uci: str
     move_san: str
@@ -31,7 +31,7 @@ class CandidateEvidence:
     score_perspective: str = "white"
     mate_unit: str = "moves"
 
-@dataclass(frozen=True,)
+@dataclass(frozen=True)
 class MoveAssessment:
     schema_version: int
     fen: str
@@ -41,14 +41,14 @@ class MoveAssessment:
     evidence_status: Literal[
         "preliminary",
         "deeper confirmation",
-        "unstable",
+        "unstable"
     ]
 
     classification: Literal[
         "acceptable",
         "inaccuracy",
         "serious mistake",
-        "uncertain",
+        "uncertain"
     ]
 
     preliminary: CandidateEvidence
@@ -59,18 +59,18 @@ class MoveAssessment:
 
 def classify_loss(
     best: EngineLine,
-    candidate: EngineLine,
+    candidate: EngineLine
 ) -> tuple[
     int | None,
     str | None,
-    str,
+    str
 ]:
     if best.get(
         "score_bound",
-        "exact",
+        "exact"
     ) != "exact" or candidate.get(
         "score_bound",
-        "exact",
+        "exact"
     ) != "exact":
         return None, "bounded_score", "uncertain"
 
@@ -97,7 +97,7 @@ def classify_loss(
 
     loss = max(
         0,
-        best["centipawns"] - candidate["centipawns"],
+        best["centipawns"] - candidate["centipawns"]
     )
 
     classification = "serious mistake" if loss >= SERIOUS_LOSS_CP else "inaccuracy"
@@ -108,24 +108,24 @@ def create_evidence(
     board: chess.Board,
     best: EngineLine,
     candidate: EngineLine,
-    max_variation_plies: int = FULL_VARIATION_PLIES,
+    max_variation_plies: int = FULL_VARIATION_PLIES
 ) -> CandidateEvidence:
     variation = get_variation(
         board,
-        candidate["pv"][:max_variation_plies],
+        candidate["pv"][:max_variation_plies]
     )
 
     if not variation:
-        raise RuntimeError("The engine returned no legal candidate variation.",)
+        raise RuntimeError("The engine returned no legal candidate variation.")
 
     loss, mate_change, _ = classify_loss(
         best,
-        candidate,
+        candidate
     )
 
     observations = replay_variation(
         board,
-        [entry["uci"] for entry in variation],
+        [entry["uci"] for entry in variation]
     )
 
     return CandidateEvidence(
@@ -134,7 +134,7 @@ def create_evidence(
         normalize_evaluation(
             candidate["centipawns"],
             candidate["mate_in"],
-            board.turn,
+            board.turn
         ),
         [move["uci"] for move in variation],
         [move["san"] for move in variation],
@@ -142,13 +142,13 @@ def create_evidence(
         mate_change,
         candidate.get(
             "depth",
-            0,
+            0
         ),
         candidate.get(
             "actual_nodes",
-            0,
+            0
         ),
-        observations,
+        observations
     )
 
 def assess_move(
@@ -161,27 +161,27 @@ def assess_move(
     profile: str = "instant",
     baseline_lines: dict[
         int,
-        EngineLine,
+        EngineLine
     ] | None = None,
     candidate_lines: dict[
         int,
-        EngineLine,
-    ] | None = None,
+        EngineLine
+    ] | None = None
 ) -> MoveAssessment:
     if profile not in ("instant", "quick", "deep"):
-        raise ValueError("Analysis profile must be instant, quick, or deep.",)
+        raise ValueError("Analysis profile must be instant, quick, or deep.")
 
     board = build_board(
         fen,
-        history,
+        history
     )
 
     if board.is_game_over():
-        raise ValueError("A terminal position cannot be assessed for a new move.",)
+        raise ValueError("A terminal position cannot be assessed for a new move.")
 
     candidate = parse_move(
         board,
-        move,
+        move
     )
 
     stages = []
@@ -191,26 +191,26 @@ def assess_move(
         if profile == "deep"
         else (getattr(
             engine.configuration,
-            profile + "_nodes",
+            profile + "_nodes"
         ),)
     )
 
     for nodes in budgets:
-        check_request_active(cancellation,)
-        best = baseline_lines.get(nodes,) if baseline_lines is not None else None
+        check_request_active(cancellation)
+        best = baseline_lines.get(nodes) if baseline_lines is not None else None
 
         if best is None:
             best = engine.analyze(
                 board,
                 1,
                 nodes,
-                cancellation=cancellation,
+                cancellation=cancellation
             )[0]
 
         selected = best
 
         if best["pv"][0] != candidate:
-            selected = candidate_lines.get(nodes,) if candidate_lines is not None else None
+            selected = candidate_lines.get(nodes) if candidate_lines is not None else None
 
             if selected is None:
                 selected = engine.analyze(
@@ -218,37 +218,37 @@ def assess_move(
                     1,
                     nodes,
                     root_moves=(candidate.uci(),),
-                    cancellation=cancellation,
+                    cancellation=cancellation
                 )[0]
 
         if not selected["pv"] or selected["pv"][0] != candidate:
-            raise RuntimeError("The engine did not return the requested root candidate.",)
+            raise RuntimeError("The engine did not return the requested root candidate.")
 
         stages.append((best, selected, classify_loss(
             best,
-            selected,
-        )[2]),)
+            selected
+        )[2]))
 
     preliminary = stages[0]
     verified = stages[-1]
     is_stable = preliminary[2] == verified[2] and preliminary[0]["pv"][0] == verified[0]["pv"][0]
-    has_deeper_budget = len(budgets,) > 1 and budgets[-1] > budgets[0]
+    has_deeper_budget = len(budgets) > 1 and budgets[-1] > budgets[0]
 
     has_more_work = all((verified[index].get(
         "actual_nodes",
-        0,
+        0
     ) > preliminary[index].get(
         "actual_nodes",
-        0,
+        0
     )
         or verified[index].get(
             "depth",
-            0,
+            0
         ) > preliminary[index].get(
             "depth",
-            0,
+            0
         )
-        for index in (0, 1)),)
+        for index in (0, 1)))
 
     status = "deeper confirmation" if is_stable and has_deeper_budget else "unstable"
 
@@ -261,14 +261,14 @@ def assess_move(
         board,
         preliminary[0],
         preliminary[1],
-        variation_plies,
+        variation_plies
     )
 
-    verified_evidence = preliminary_evidence if len(stages,) == 1 else create_evidence(
+    verified_evidence = preliminary_evidence if len(stages) == 1 else create_evidence(
         board,
         verified[0],
         verified[1],
-        variation_plies,
+        variation_plies
     )
 
     return MoveAssessment(
@@ -281,9 +281,9 @@ def assess_move(
         preliminary_evidence,
         verified_evidence,
         verified[0]["pv"][0].uci(),
-        ["finite_search_not_proof", "search_agreement_not_probability",],
+        ["finite_search_not_proof", "search_agreement_not_probability"],
         get_position_reference(
             board,
-            history is not None,
-        ),
+            history is not None
+        )
     )

@@ -1,4 +1,4 @@
-import { get_element, } from "./api";
+import { get_element } from "./api";
 
 type Theme = "light" | "dark";
 
@@ -14,12 +14,12 @@ function apply_theme(theme: Theme): void {
 
     button.setAttribute(
         "aria-label",
-        label,
+        label
     );
 
     document.querySelector('meta[name="theme-color"]')?.setAttribute(
         "content",
-        getComputedStyle(document.documentElement).getPropertyValue("--background").trim(),
+        getComputedStyle(document.documentElement).getPropertyValue("--background").trim()
     );
 }
 
@@ -31,6 +31,6 @@ export function bind_theme(): void {
         () => {
             const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
             apply_theme(theme);
-        },
+        }
     );
 }

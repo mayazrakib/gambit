@@ -1,7 +1,7 @@
 export async function request_json<Result>(
     path: string,
     body?: object,
-    signal?: AbortSignal,
+    signal?: AbortSignal
 ): Promise<Result> {
     const response = await fetch(
         `/api/live/${path}`,
@@ -9,8 +9,8 @@ export async function request_json<Result>(
             method: body ? "POST" : "GET",
             headers: body ? { "Content-Type": "application/json" } : undefined,
             body: body ? JSON.stringify(body) : undefined,
-            signal: signal ?? AbortSignal.timeout(20000),
-        },
+            signal: signal ?? AbortSignal.timeout(20000)
+        }
     );
 
     const result = await response.json();
@@ -42,7 +42,7 @@ export function get_element<ElementType extends HTMLElement = HTMLElement>(selec
 
     ELEMENTS.set(
         selector,
-        element,
+        element
     );
 
     return element;

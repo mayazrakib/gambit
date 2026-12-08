@@ -6,9 +6,9 @@ def serve_http(
     server,
     host: str,
     port: int,
-    owner,
+    owner
 ):
-    application = server.streamable_http_app(host=host,)
+    application = server.streamable_http_app(host=host)
 
     try:
         uvicorn.run(
@@ -17,9 +17,9 @@ def serve_http(
             port=port,
             log_level=server.settings.log_level.lower(),
             timeout_graceful_shutdown=3,
-            proxy_headers=False,
+            proxy_headers=False
         )
     finally:
         if owner.runtime is not None:
-            atexit.unregister(owner.runtime.close,)
+            atexit.unregister(owner.runtime.close)
             owner.runtime.close()

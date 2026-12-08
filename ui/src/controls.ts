@@ -1,8 +1,8 @@
-import type { ChessboardElement, } from "@mayazrakib/chessboard";
+import type { ChessboardElement } from "@mayazrakib/chessboard";
 
-import type { LiveGame, } from "./types";
+import type { LiveGame } from "./types";
 
-import { get_element, } from "./api";
+import { get_element } from "./api";
 
 type WorkspaceActions = {
     get_game: () => LiveGame | null;
@@ -16,53 +16,53 @@ type WorkspaceActions = {
 
 export function bind_controls(
     board: ChessboardElement,
-    actions: WorkspaceActions,
+    actions: WorkspaceActions
 ): void {
     get_element("#undo").addEventListener(
         "click",
-        actions.undo,
+        actions.undo
     );
 
     get_element("#claim_draw").addEventListener(
         "click",
-        actions.claim_draw,
+        actions.claim_draw
     );
 
     get_element("#clear").addEventListener(
         "click",
-        actions.clear,
+        actions.clear
     );
 
     get_element("#flip").addEventListener(
         "click",
-        () => board.flip(),
+        () => board.flip()
     );
 
     get_element("#hint").addEventListener(
         "click",
-        () => void actions.teach("hint"),
+        () => void actions.teach("hint")
     );
 
     get_element("#explain").addEventListener(
         "click",
-        () => void actions.teach("explain"),
+        () => void actions.teach("explain")
     );
 
     get_element("#cancel_teaching").addEventListener(
         "click",
-        actions.cancel,
+        actions.cancel
     );
 
     get_element("#retry_opponent").addEventListener(
         "click",
-        actions.retry,
+        actions.retry
     );
 
     get_element("#dismiss_error").addEventListener(
         "click",
         () => {
             get_element("#error_banner").hidden = true;
-        },
+        }
     );
 
     get_element("#export").addEventListener(
@@ -76,7 +76,7 @@ export function bind_controls(
 
             const url = URL.createObjectURL(new Blob(
                 [game.pgn],
-                { type: "application/x-chess-pgn" },
+                { type: "application/x-chess-pgn" }
             ));
 
             const anchor = document.createElement("a");
@@ -84,7 +84,7 @@ export function bind_controls(
             anchor.download = `gambit-${game.game_id}.pgn`;
             anchor.click();
             URL.revokeObjectURL(url);
-        },
+        }
     );
 
     document.addEventListener(
@@ -101,6 +101,6 @@ export function bind_controls(
             } else if (event.key === "h" && actions.get_game()) {
                 void actions.teach("hint");
             }
-        },
+        }
     );
 }

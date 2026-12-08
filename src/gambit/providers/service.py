@@ -14,7 +14,7 @@ from gambit.providers.positions import read_cloud, read_tablebase
 class Providers:
     def __init__(
         self,
-        http: ProviderHttp,
+        http: ProviderHttp
     ) -> None:
         self.http = http
 
@@ -23,40 +23,40 @@ class Providers:
         provider: str,
         operation,
         *args,
-        **kwargs,
+        **kwargs
     ) -> dict:
         try:
             return operation(
                 *args,
-                **kwargs,
+                **kwargs
             )
         except ProviderFailure as error:
-            return error.render(provider,)
+            return error.render(provider)
         except (ValidationError, KeyError, TypeError, ValueError, RuntimeError):
-            return {'status': 'failed', 'provider': provider, 'reason_code': 'malformed_response',}
+            return {'status': 'failed', 'provider': provider, 'reason_code': 'malformed_response'}
 
     def opening(
         self,
         fen: str,
         history: list[str] | None = None,
-        options: ExplorerOptions | None = None,
+        options: ExplorerOptions | None = None
     ) -> dict:
         board = build_board(
             fen,
-            history,
+            history
         )
 
         options = options or ExplorerOptions()
 
         if options.population == 'masters' and (options.ratings is not None or options.speeds is not None):
-            raise ValueError('Rating and speed filters apply only to the Lichess population.',)
+            raise ValueError('Rating and speed filters apply only to the Lichess population.')
 
-        params = {'fen': fen, 'play': ','.join((move.uci() for move in board.move_stack),), 'moves': options.limit, 'topGames': options.example_limit,}
+        params = {'fen': fen, 'play': ','.join((move.uci() for move in board.move_stack)), 'moves': options.limit, 'topGames': options.example_limit}
 
         for name in ('since', 'until'):
             value = getattr(
                 options,
-                name,
+                name
             )
 
             if value is not None:
@@ -64,32 +64,32 @@ class Providers:
 
                 if not re.fullmatch(
                     pattern,
-                    value,
+                    value
                 ):
-                    raise ValueError('Use years for Masters and YYYY-MM for Lichess date filters.',)
+                    raise ValueError('Use years for Masters and YYYY-MM for Lichess date filters.')
 
                 params[name] = value
 
         if options.since and options.until and options.since > options.until:
-            raise ValueError('The start date must not follow the end date.',)
+            raise ValueError('The start date must not follow the end date.')
 
         if options.population == 'lichess':
-            params.update({'variant': 'standard', 'recentGames': 0,},)
+            params.update({'variant': 'standard', 'recentGames': 0})
 
             for name in ('speeds', 'ratings'):
                 value = getattr(
                     options,
-                    name,
+                    name
                 )
 
                 if value is not None:
                     if not value:
-                        raise ValueError('An explicit population filter must not be empty.',)
+                        raise ValueError('An explicit population filter must not be empty.')
 
                     params[name] = ','.join(map(
                         str,
-                        value,
-                    ),)
+                        value
+                    ))
 
         return self.execute(
             'explorer',
@@ -98,27 +98,27 @@ class Providers:
             board,
             options,
             params,
-            history is not None,
+            history is not None
         )
 
     def tablebase(
         self,
         fen: str,
-        history: list[str] | None = None,
+        history: list[str] | None = None
     ) -> dict:
         board = build_board(
             fen,
-            history,
+            history
         )
 
-        if board.castling_rights or len(board.piece_map(),) > 7:
+        if board.castling_rights or len(board.piece_map()) > 7:
             return {
                 'status': 'unsupported',
                 'reason_code': 'requires_at_most_seven_pieces_without_castling',
                 'position_reference': get_position_reference(
                     board,
-                    history is not None,
-                ),
+                    history is not None
+                )
             }
 
         return self.execute(
@@ -126,47 +126,47 @@ class Providers:
             read_tablebase,
             self.http,
             board,
-            history is not None,
+            history is not None
         )
 
     def cloud(
         self,
         fen: str,
-        multipv: int = 1,
+        multipv: int = 1
     ) -> dict:
-        board = build_board(fen,)
+        board = build_board(fen)
 
         if not 1 <= multipv <= 5:
-            raise ValueError('Request between one and five cloud variations.',)
+            raise ValueError('Request between one and five cloud variations.')
 
         return self.execute(
             'lichess',
             read_cloud,
             self.http,
             board,
-            multipv,
+            multipv
         )
 
     def puzzle(
         self,
         puzzle_id: str | None = None,
         angle: str | None = None,
-        should_reveal: bool = False,
+        should_reveal: bool = False
     ) -> dict:
         if puzzle_id is not None and not re.fullmatch(
             r'[A-Za-z0-9]{5}',
-            puzzle_id,
+            puzzle_id
         ):
-            raise ValueError('A Lichess puzzle identifier has five alphanumeric characters.',)
+            raise ValueError('A Lichess puzzle identifier has five alphanumeric characters.')
 
         if angle is not None and not re.fullmatch(
             r'[A-Za-z0-9_]{1,64}',
-            angle,
+            angle
         ):
-            raise ValueError('Supply a valid puzzle theme or opening identifier.',)
+            raise ValueError('Supply a valid puzzle theme or opening identifier.')
 
         if puzzle_id and angle:
-            raise ValueError('A puzzle identifier cannot be combined with a selection filter.',)
+            raise ValueError('A puzzle identifier cannot be combined with a selection filter.')
 
         return self.execute(
             'lichess',
@@ -174,7 +174,7 @@ class Providers:
             self.http,
             puzzle_id,
             angle,
-            should_reveal,
+            should_reveal
         )
 
     def game(
@@ -182,14 +182,14 @@ class Providers:
         game_id: str,
         population: Literal[
             'lichess',
-            'masters',
-        ] = 'lichess',
+            'masters'
+        ] = 'lichess'
     ) -> dict:
         if not re.fullmatch(
             r'[A-Za-z0-9]{8}',
-            game_id,
+            game_id
         ):
-            raise ValueError('Supply an eight-character public game identifier.',)
+            raise ValueError('Supply an eight-character public game identifier.')
 
         provider, path = ('explorer', '/masters/pgn/' + game_id) if population == 'masters' else ('lichess', '/game/export/' + game_id)
 
@@ -198,26 +198,26 @@ class Providers:
             read_pgn,
             self.http,
             provider,
-            path,
+            path
         )
 
     def study(
         self,
         study_id: str,
-        chapter_id: str,
+        chapter_id: str
     ) -> dict:
         if not all((re.fullmatch(
             r'[A-Za-z0-9]{8}',
-            value,
-        ) for value in (study_id, chapter_id)),):
-            raise ValueError('Supply explicit eight-character public study and chapter identifiers.',)
+            value
+        ) for value in (study_id, chapter_id))):
+            raise ValueError('Supply explicit eight-character public study and chapter identifiers.')
 
         return self.execute(
             'lichess',
             read_pgn,
             self.http,
             'lichess',
-            f'/api/study/{study_id}/{chapter_id}.pgn',
+            f'/api/study/{study_id}/{chapter_id}.pgn'
         )
 
     def chesscom(
@@ -226,22 +226,22 @@ class Providers:
         year: int,
         month: int,
         offset: int = 0,
-        limit: int = 5,
+        limit: int = 5
     ) -> dict:
         if not re.fullmatch(
             r'[A-Za-z0-9_-]{1,64}',
-            username,
+            username
         ):
-            raise ValueError('Supply an explicit Chess.com account name.',)
+            raise ValueError('Supply an explicit Chess.com account name.')
 
         date(
             year,
             month,
-            1,
+            1
         )
 
         if not 0 <= offset <= 100000 or not 1 <= limit <= 20:
-            raise ValueError('Request a bounded page of games.',)
+            raise ValueError('Request a bounded page of games.')
 
         return self.execute(
             'chesscom',
@@ -251,5 +251,5 @@ class Providers:
             year,
             month,
             offset,
-            limit,
+            limit
         )

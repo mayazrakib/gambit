@@ -7,49 +7,49 @@ def read_puzzle(
     http,
     puzzle_id,
     angle,
-    should_reveal,
+    should_reveal
 ) -> dict:
     path = '/api/puzzle/' + puzzle_id if puzzle_id else '/api/puzzle/next'
 
     payload = http.request(
         'lichess',
         path,
-        {'angle': angle,} if angle else {},
-        should_cache=puzzle_id is not None,
+        {'angle': angle} if angle else {},
+        should_cache=puzzle_id is not None
     )
 
     if puzzle_id is not None and payload['puzzle']['id'] != puzzle_id:
-        raise ValueError('Puzzle identifier mismatch.',)
+        raise ValueError('Puzzle identifier mismatch.')
 
-    game = parse_game(payload['game']['pgn'],)
+    game = parse_game(payload['game']['pgn'])
 
     board = build_board(
         game.initial_fen,
-        [move.uci for move in game.moves],
+        [move.uci for move in game.moves]
     )
 
     solution = payload['puzzle']['solution']
 
     observations = replay_variation(
         board,
-        solution,
+        solution
     )
 
     result = {
         'status': 'available',
         'id': payload['puzzle']['id'],
         'source': 'https://lichess.org/training/' + payload['puzzle']['id'],
-        'rating': validate_optional_integer(payload['puzzle']['rating'],),
+        'rating': validate_optional_integer(payload['puzzle']['rating']),
         'themes': payload['puzzle'].get(
             'themes',
-            [],
+            []
         ) if should_reveal else [],
         'position_reference': get_position_reference(
             board,
-            True,
+            True
         ),
         'is_solution_hidden': not should_reveal,
-        'limitation_codes': ['puzzle_solution_not_exhaustive_proof',],
+        'limitation_codes': ['puzzle_solution_not_exhaustive_proof']
     }
 
     if should_reveal:
@@ -61,17 +61,17 @@ def read_puzzle(
 def read_pgn(
     http,
     provider: str,
-    path: str,
+    path: str
 ) -> dict:
     pgn = http.request(
         provider,
         path,
-        is_text=True,
+        is_text=True
     )
 
-    game = parse_game(pgn,)
+    game = parse_game(pgn)
 
-    return {'status': 'available', 'source': {'lichess': 'https://lichess.org', 'explorer': 'https://explorer.lichess.org',}[provider] + path, 'pgn': pgn, 'headers': dict(game.headers,), 'license': None, 'evidence_kind': 'attributed_source', 'limitation_codes': ['source_commentary_not_engine_verified', 'license_not_supplied_by_endpoint',],}
+    return {'status': 'available', 'source': {'lichess': 'https://lichess.org', 'explorer': 'https://explorer.lichess.org'}[provider] + path, 'pgn': pgn, 'headers': dict(game.headers), 'license': None, 'evidence_kind': 'attributed_source', 'limitation_codes': ['source_commentary_not_engine_verified', 'license_not_supplied_by_endpoint']}
 
 def read_chesscom(
     http,
@@ -79,12 +79,12 @@ def read_chesscom(
     year,
     month,
     offset,
-    limit,
+    limit
 ) -> dict:
     payload = http.request(
         'chesscom',
         f'/pub/player/{username}/games/{year:04d}/{month:02d}',
-        should_cache=False,
+        should_cache=False
     )
 
     games = payload['games']
@@ -93,10 +93,10 @@ def read_chesscom(
     for entry in games[offset:offset + limit]:
         check_request_active()
 
-        if entry.get('rules',) != 'chess':
+        if entry.get('rules') != 'chess':
             continue
 
-        parsed = parse_game(entry['pgn'],)
-        selected.append({'url': entry['url'], 'pgn': entry['pgn'], 'headers': dict(parsed.headers,), 'end_time': entry.get('end_time',), 'time_control': entry.get('time_control',),},)
+        parsed = parse_game(entry['pgn'])
+        selected.append({'url': entry['url'], 'pgn': entry['pgn'], 'headers': dict(parsed.headers), 'end_time': entry.get('end_time'), 'time_control': entry.get('time_control')})
 
-    return {'status': 'available' if selected else 'empty', 'source': 'https://www.chess.com/news/view/published-data-api', 'year': year, 'month': month, 'games': selected, 'next_offset': offset + limit if len(games,) > offset + limit else None, 'limitation_codes': ['provider_archive_may_lag', 'standard_chess_only', 'archive_bounded_by_response_bytes',],}
+    return {'status': 'available' if selected else 'empty', 'source': 'https://www.chess.com/news/view/published-data-api', 'year': year, 'month': month, 'games': selected, 'next_offset': offset + limit if len(games) > offset + limit else None, 'limitation_codes': ['provider_archive_may_lag', 'standard_chess_only', 'archive_bounded_by_response_bytes']}

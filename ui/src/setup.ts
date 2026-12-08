@@ -1,12 +1,12 @@
-import type { Capabilities, LiveGame, OpponentSettings, } from "./types";
+import type { Capabilities, LiveGame, OpponentSettings } from "./types";
 
-import { get_element, request_json, } from "./api";
+import { get_element, request_json } from "./api";
 
 const STARTING_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
 export function bind_setup(
     on_create: (game: LiveGame) => void,
-    get_game: () => LiveGame | null,
+    get_game: () => LiveGame | null
 ): void {
     const dialog = get_element<HTMLDialogElement>("#setup_dialog");
     const form = get_element<HTMLFormElement>("#setup_form");
@@ -18,14 +18,14 @@ export function bind_setup(
                 get_element("#setup_error").textContent = "";
                 get_element("#setup_note").textContent = get_game() ? "Replaces the active game. Export PGN to retain it." : "Opponent settings are independent of tutor analysis.";
                 dialog.showModal();
-            },
+            }
         );
     }
 
     for (const selector of ["#close_setup", "#cancel_setup"]) {
         get_element(selector).addEventListener(
             "click",
-            () => dialog.close(),
+            () => dialog.close()
         );
     }
 
@@ -33,17 +33,17 @@ export function bind_setup(
         "input",
         () => {
             get_element("#skill_value").textContent = `${get_element<HTMLInputElement>("#skill_level").value} / 20`;
-        },
+        }
     );
 
     get_element("#strength_mode").addEventListener(
         "change",
-        update_fields,
+        update_fields
     );
 
     get_element("#budget_mode").addEventListener(
         "change",
-        update_fields,
+        update_fields
     );
 
     form.addEventListener(
@@ -65,7 +65,7 @@ export function bind_setup(
                     {
                         settings,
                         root_fen
-                    },
+                    }
                 );
 
                 dialog.close();
@@ -76,7 +76,7 @@ export function bind_setup(
                 button.disabled = false;
                 button.textContent = "Start game";
             }
-        },
+        }
     );
 }
 
@@ -97,14 +97,14 @@ export function apply_capabilities(capabilities: Capabilities): void {
         if (bounds?.min !== null && bounds?.min !== undefined) {
             input.min = String(Math.max(
                 Number(input.min),
-                bounds.min,
+                bounds.min
             ));
         }
 
         if (bounds?.max !== null && bounds?.max !== undefined) {
             input.max = String(Math.min(
                 Number(input.max),
-                bounds.max,
+                bounds.max
             ));
         }
 
@@ -112,8 +112,8 @@ export function apply_capabilities(capabilities: Capabilities): void {
             Number(input.min),
             Math.min(
                 Number(input.max),
-                Number(input.value),
-            ),
+                Number(input.value)
+            )
         ));
     }
 }

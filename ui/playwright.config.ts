@@ -1,12 +1,12 @@
-import { mkdtempSync, } from "node:fs";
-import { tmpdir, } from "node:os";
-import { join, } from "node:path";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
-import { defineConfig, } from "@playwright/test";
+import { defineConfig } from "@playwright/test";
 
 const RUNTIME_DIRECTORY = mkdtempSync(join(
     tmpdir(),
-    "gambit-browser-",
+    "gambit-browser-"
 ));
 
 const PORT = 3037;
@@ -25,7 +25,7 @@ export default defineConfig({
             height: 1080
         },
 
-        trace: "retain-on-failure",
+        trace: "retain-on-failure"
     },
 
     webServer: {
@@ -39,9 +39,9 @@ export default defineConfig({
 
             GAMBIT_DATABASE: join(
                 RUNTIME_DIRECTORY,
-                "gambit.sqlite3",
+                "gambit.sqlite3"
             )
-        },
+        }
     },
 
     projects: [
@@ -52,6 +52,6 @@ export default defineConfig({
         {
             name: "firefox",
             use: { browserName: "firefox" }
-        },
-    ],
+        }
+    ]
 });

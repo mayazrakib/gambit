@@ -1,14 +1,14 @@
-import { type ChessboardElement, type MoveRequest, } from "@mayazrakib/chessboard";
+import { type ChessboardElement, type MoveRequest } from "@mayazrakib/chessboard";
 import "@mayazrakib/chessboard";
 
-import type { Capabilities, LiveGame, } from "./types";
+import type { Capabilities, LiveGame } from "./types";
 
-import { get_element, request_json, } from "./api";
-import { bind_controls, } from "./controls";
-import { mark_pending_move, render_game, } from "./render";
-import { apply_capabilities, bind_setup, } from "./setup";
-import { WORKSPACE_TEMPLATE, } from "./template";
-import { bind_theme, } from "./theme";
+import { get_element, request_json } from "./api";
+import { bind_controls } from "./controls";
+import { mark_pending_move, render_game } from "./render";
+import { apply_capabilities, bind_setup } from "./setup";
+import { WORKSPACE_TEMPLATE } from "./template";
+import { bind_theme } from "./theme";
 import "./style.css";
 
 get_element("#app").innerHTML = WORKSPACE_TEMPLATE;
@@ -47,7 +47,7 @@ function accept_game(incoming: LiveGame): void {
 
     render_game(
         game,
-        board,
+        board
     );
 
     if (is_following) {
@@ -65,7 +65,7 @@ async function refresh_game(): Promise<void> {
 
 async function mutate(
     action: string,
-    extra: object = {},
+    extra: object = {}
 ): Promise<boolean> {
     if (!game || is_mutating) {
         return false;
@@ -81,7 +81,7 @@ async function mutate(
                 game_id: captured.game_id,
                 expected_revision: captured.revision,
                 ...extra
-            },
+            }
         );
 
         if (game?.game_id === captured.game_id) {
@@ -96,7 +96,7 @@ async function mutate(
         if (game) {
             render_game(
                 game,
-                board,
+                board
             );
         }
 
@@ -128,7 +128,7 @@ async function play_opponent(): Promise<void> {
             {
                 game_id: captured.game_id,
                 expected_revision: captured.revision
-            },
+            }
         );
 
         if (game?.game_id === captured.game_id) {
@@ -168,7 +168,7 @@ async function teach(intent: string): Promise<void> {
 
     get_element(".tutor_card").setAttribute(
         "aria-busy",
-        "true",
+        "true"
     );
 
     get_element("#cancel_teaching").hidden = false;
@@ -184,7 +184,7 @@ async function teach(intent: string): Promise<void> {
                 intent,
                 profile
             },
-            AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
+            AbortSignal.any([controller.signal, AbortSignal.timeout(20000)])
         );
 
         if (game?.game_id === captured.game_id && !controller.signal.aborted) {
@@ -203,7 +203,7 @@ async function teach(intent: string): Promise<void> {
             if (game) {
                 render_game(
                     game,
-                    board,
+                    board
                 );
             }
         }
@@ -227,7 +227,7 @@ async function handle_move(request: MoveRequest): Promise<void> {
 
     await mutate(
         "move",
-        { move: `${request.input.from}${request.input.to}${request.input.promotion ?? ""}` },
+        { move: `${request.input.from}${request.input.to}${request.input.promotion ?? ""}` }
     );
 
     await play_opponent();
@@ -261,7 +261,7 @@ async function initialize(): Promise<void> {
             is_following = true;
             accept_game(created);
         },
-        () => game,
+        () => game
     );
 
     bind_controls(
@@ -287,13 +287,13 @@ async function initialize(): Promise<void> {
             retry: () => {
                 attempted_opponent_turns.clear();
                 void play_opponent();
-            },
-        },
+            }
+        }
     );
 
     board.addEventListener(
         "chessboard:move_request",
-        (event) => void handle_move(event.detail),
+        (event) => void handle_move(event.detail)
     );
 
     get_element("#mcp_address").textContent = location.hostname.endsWith(".ts.net") ? "Use your existing Gambit MCP connection." : `${location.origin}/mcp`;
@@ -316,7 +316,7 @@ async function initialize(): Promise<void> {
     window.addEventListener(
         "pagehide",
         () => events.close(),
-        { once: true },
+        { once: true }
     );
 
     await Promise.all([initial_game, capabilities]);

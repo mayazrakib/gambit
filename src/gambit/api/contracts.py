@@ -1,9 +1,9 @@
 from typing import Literal, NotRequired, TypedDict
 
-class VersionedResponse(TypedDict,):
+class VersionedResponse(TypedDict):
     schema_version: Literal[3]
 
-class EngineIdentity(TypedDict,):
+class EngineIdentity(TypedDict):
     name: str
     version: str | None
     binary_sha256: str | None
@@ -12,16 +12,16 @@ class EngineIdentity(TypedDict,):
     hash_mb_per_worker: int
     is_reproducible: bool
 
-class EngineScore(TypedDict,):
+class EngineScore(TypedDict):
     centipawns: int | None
     mate_in: int | None
 
     mating_side: Literal[
         "white",
-        "black",
+        "black"
     ] | None
 
-class VariationEvidence(TypedDict,):
+class VariationEvidence(TypedDict):
     rank: int
     observations: NotRequired[list[dict]]
     evaluation: EngineScore
@@ -34,12 +34,12 @@ class VariationEvidence(TypedDict,):
     score_bound: NotRequired[Literal[
         "exact",
         "lower",
-        "upper",
+        "upper"
     ]]
 
     mate_unit: NotRequired[Literal["moves"]]
 
-class PositionEvidence(VersionedResponse,):
+class PositionEvidence(VersionedResponse):
     is_compact: NotRequired[bool]
     id: str
     fen: str
@@ -57,10 +57,10 @@ class PositionEvidence(VersionedResponse,):
 
     evidence_status: Literal[
         "preliminary",
-        "deeper search",
+        "deeper search"
     ]
 
-class AnalysisMetrics(VersionedResponse,):
+class AnalysisMetrics(VersionedResponse):
     search_count: int
     cache_hits: int
     pending_count: int
@@ -70,7 +70,7 @@ class AnalysisMetrics(VersionedResponse,):
     queue_p95_ms: float | None
     has_reserved_interactive_capacity: bool
 
-class GameJob(VersionedResponse,):
+class GameJob(VersionedResponse):
     id: str
     status: str
     completed_searches: int

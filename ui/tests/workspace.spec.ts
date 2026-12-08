@@ -1,4 +1,4 @@
-import { expect, test, } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 const STARTING_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
@@ -23,17 +23,17 @@ test(
 
         await expect(page.locator("html")).toHaveAttribute(
             "data-theme",
-            "dark",
+            "dark"
         );
 
         await expect(page.locator("body")).toHaveCSS(
             "color",
-            "rgb(242, 242, 242)",
+            "rgb(242, 242, 242)"
         );
 
         await expect(page.locator("html")).toHaveCSS(
             "background-color",
-            "rgb(17, 17, 17)",
+            "rgb(17, 17, 17)"
         );
 
         await page.getByRole(
@@ -41,12 +41,12 @@ test(
             {
                 name: "New game",
                 exact: true
-            },
+            }
         ).click();
 
         await expect(page.getByRole("dialog")).toHaveCSS(
             "background-color",
-            "rgb(17, 17, 17)",
+            "rgb(17, 17, 17)"
         );
 
         await page.keyboard.press("Escape");
@@ -57,7 +57,7 @@ test(
             {
                 name: "Analyze position",
                 exact: true
-            },
+            }
         ).click();
 
         const teaching = (await (await teaching_response).json()).game.teaching;
@@ -67,7 +67,7 @@ test(
 
         const toggle = page.getByRole(
             "button",
-            { name: "Switch to light mode" },
+            { name: "Switch to light mode" }
         );
 
         await toggle.focus();
@@ -75,19 +75,19 @@ test(
 
         await expect(page.locator("html")).toHaveAttribute(
             "data-theme",
-            "light",
+            "light"
         );
 
         await expect(page.locator("html")).toHaveCSS(
             "background-color",
-            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)"
         );
 
         await page.reload();
 
         await expect(page.locator("html")).toHaveAttribute(
             "data-theme",
-            "dark",
+            "dark"
         );
 
         expect(await page.evaluate(() => localStorage.getItem("mayaz_theme"))).toBeNull();
@@ -95,9 +95,9 @@ test(
 
         await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
             "content",
-            /^#(?:111|111111)$/,
+            /^#(?:111|111111)$/
         );
-    },
+    }
 );
 
 test.beforeEach(async ({ request }) => {
@@ -108,7 +108,7 @@ test.beforeEach(async ({ request }) => {
                 settings: SETTINGS,
                 root_fen: STARTING_FEN
             }
-        },
+        }
     );
 
     expect(response.ok()).toBeTruthy();
@@ -121,7 +121,7 @@ test(
 
         page.on(
             "pageerror",
-            error => errors.push(error.message),
+            error => errors.push(error.message)
         );
 
         await page.goto("/");
@@ -132,12 +132,12 @@ test(
             {
                 name: "e2, white pawn",
                 exact: true
-            },
+            }
         ).click();
 
         await page.getByRole(
             "gridcell",
-            { name: /^e4, / },
+            { name: /^e4, / }
         ).click();
 
         await expect(page.locator("#history_count")).toHaveText("2 plies");
@@ -147,7 +147,7 @@ test(
             {
                 name: "Analyze position",
                 exact: true
-            },
+            }
         ).click();
 
         await expect(page.locator("#teaching_metrics")).toContainText("ms");
@@ -155,7 +155,7 @@ test(
 
         await page.getByRole(
             "button",
-            { name: /^Hint$/ },
+            { name: /^Hint$/ }
         ).click();
 
         await expect(page.locator("#teaching_label")).toHaveText("Hint");
@@ -168,7 +168,7 @@ test(
             {
                 name: "Take back your last turn",
                 exact: true
-            },
+            }
         ).click();
 
         await expect(page.locator("#history_count")).toHaveText("0 plies");
@@ -178,11 +178,11 @@ test(
             {
                 name: "e2, white pawn",
                 exact: true
-            },
+            }
         )).toBeVisible();
 
         expect(errors).toEqual([]);
-    },
+    }
 );
 
 test(
@@ -201,7 +201,7 @@ test(
             async route => {
                 await release;
                 await route.continue();
-            },
+            }
         );
 
         await page.getByRole(
@@ -209,12 +209,12 @@ test(
             {
                 name: "e2, white pawn",
                 exact: true
-            },
+            }
         ).click();
 
         await page.getByRole(
             "gridcell",
-            { name: /^e4, / },
+            { name: /^e4, / }
         ).click();
 
         await expect(page.getByRole(
@@ -222,13 +222,13 @@ test(
             {
                 name: "e4, white pawn",
                 exact: true
-            },
+            }
         )).toBeVisible();
 
         await expect(page.locator("#history_count")).toHaveText("0 plies");
         release_request();
         await expect(page.locator("#history_count")).toHaveText("2 plies");
-    },
+    }
 );
 
 test(
@@ -243,7 +243,7 @@ test(
                 status: 409,
                 contentType: "application/json",
                 body: JSON.stringify({ error: "The position changed." })
-            }),
+            })
         );
 
         await page.getByRole(
@@ -251,12 +251,12 @@ test(
             {
                 name: "e2, white pawn",
                 exact: true
-            },
+            }
         ).click();
 
         await page.getByRole(
             "gridcell",
-            { name: /^e4, / },
+            { name: /^e4, / }
         ).click();
 
         await expect(page.getByRole(
@@ -264,12 +264,12 @@ test(
             {
                 name: "e2, white pawn",
                 exact: true
-            },
+            }
         )).toBeVisible();
 
         await expect(page.locator("#error_banner")).toContainText("The position changed.");
         expect(await page.locator("chess-board").evaluate((board: any) => board.get_options().interactive)).toBe(true);
-    },
+    }
 );
 
 test(
@@ -285,7 +285,7 @@ test(
                 contentType: "application/json",
                 body: JSON.stringify({ error: "Engine unavailable." })
             }),
-            { times: 1 },
+            { times: 1 }
         );
 
         await page.getByRole(
@@ -293,12 +293,12 @@ test(
             {
                 name: "e2, white pawn",
                 exact: true
-            },
+            }
         ).click();
 
         await page.getByRole(
             "gridcell",
-            { name: /^e4, / },
+            { name: /^e4, / }
         ).click();
 
         await page.getByRole(
@@ -306,11 +306,11 @@ test(
             {
                 name: "Retry reply",
                 exact: true
-            },
+            }
         ).click();
 
         await expect(page.locator("#history_count")).toHaveText("2 plies");
-    },
+    }
 );
 
 test(
@@ -329,14 +329,14 @@ test(
             {
                 name: "New game",
                 exact: true
-            },
+            }
         ).click();
 
         await expect(page.getByRole("dialog")).toBeVisible();
 
         await page.getByLabel(
             "Black",
-            { exact: true },
+            { exact: true }
         ).check();
 
         await page.locator("#strength_mode").selectOption("elo");
@@ -349,7 +349,7 @@ test(
             {
                 name: "Start game",
                 exact: true
-            },
+            }
         ).click();
 
         await expect(page.locator("#player_color")).toHaveText("Black pieces");
@@ -364,7 +364,7 @@ test(
             {
                 name: "New game",
                 exact: true
-            },
+            }
         ).click();
 
         await page.keyboard.press("Escape");
@@ -375,9 +375,9 @@ test(
             {
                 name: "New game",
                 exact: true
-            },
+            }
         )).toBeFocused();
-    },
+    }
 );
 
 test(
@@ -390,7 +390,7 @@ test(
                     settings: SETTINGS,
                     root_fen: "7k/P7/8/8/8/8/8/7K w - - 0 1"
                 }
-            },
+            }
         );
 
         await page.goto("/");
@@ -400,17 +400,17 @@ test(
             {
                 name: "a7, white pawn",
                 exact: true
-            },
+            }
         ).click();
 
         await page.getByRole(
             "gridcell",
-            { name: /^a8, / },
+            { name: /^a8, / }
         ).click();
 
         await page.getByRole(
             "button",
-            { name: /Promote to queen/i },
+            { name: /Promote to queen/i }
         ).click();
 
         await expect(page.locator("#move_list")).toContainText("a8=Q+");
@@ -422,12 +422,12 @@ test(
                     settings: SETTINGS,
                     root_fen: "7k/6Q1/6K1/8/8/8/8/8 b - - 0 1"
                 }
-            },
+            }
         );
 
         await expect(page.locator("#position_status")).toContainText("checkmate");
         expect(await page.locator("chess-board").evaluate((board: any) => board.get_options().interactive)).toBe(false);
-    },
+    }
 );
 
 test(
@@ -440,7 +440,7 @@ test(
                     settings: SETTINGS,
                     root_fen: "7k/8/8/8/8/8/8/KR6 w - - 100 51"
                 }
-            },
+            }
         );
 
         await page.goto("/");
@@ -450,7 +450,7 @@ test(
             {
                 name: "Claim draw",
                 exact: true
-            },
+            }
         );
 
         await expect(claim).toBeEnabled();
@@ -459,5 +459,5 @@ test(
         await expect(page.locator("#position_status")).toContainText("1/2-1/2");
         await expect(claim).toBeDisabled();
         await expect(page.locator("#history_count")).toHaveText("0 plies");
-    },
+    }
 );

@@ -17,18 +17,18 @@ from gambit.engine.client import (
     get_variation,
     parse_board,
     validate_multipv,
-    validate_nodes,
+    validate_nodes
 )
 
 Side = Literal[
     "white",
-    "black",
+    "black"
 ]
 
 AnalysisSide = Literal[
     "white",
     "black",
-    "both",
+    "both"
 ]
 
 MoveClassification = Literal[
@@ -38,7 +38,7 @@ MoveClassification = Literal[
     "good",
     "inaccuracy",
     "mistake",
-    "blunder",
+    "blunder"
 ]
 
 MAX_PGN_BYTES = 262_144
@@ -52,17 +52,17 @@ MATE_LENGTH_CHANGE = 2
 CLASSIFICATION_THRESHOLDS: tuple[
     tuple[
         int,
-        MoveClassification,
+        MoveClassification
     ],
-    ...,
+    ...
 ] = (
     (20, "excellent"),
     (50, "good"),
     (100, "inaccuracy"),
-    (200, "mistake"),
+    (200, "mistake")
 )
 
-@dataclass(frozen=True,)
+@dataclass(frozen=True)
 class ParsedMove:
     ply: int
     move_number: int
@@ -77,14 +77,14 @@ class ParsedMove:
 
     numeric_annotation_glyphs: tuple[
         int,
-        ...,
+        ...
     ]
 
-@dataclass(frozen=True,)
+@dataclass(frozen=True)
 class ParsedGame:
     headers: Mapping[
         str,
-        str,
+        str
     ]
 
     initial_fen: str
@@ -92,29 +92,29 @@ class ParsedGame:
 
     moves: tuple[
         ParsedMove,
-        ...,
+        ...
     ]
 
-@dataclass(frozen=True,)
+@dataclass(frozen=True)
 class EngineEvaluation:
     centipawns: int | None
     mate_in: int | None
 
     mating_side: Side | None = None
 
-@dataclass(frozen=True,)
+@dataclass(frozen=True)
 class PrincipalVariation:
     rank: int
     evaluation: EngineEvaluation
 
     moves_uci: tuple[
         str,
-        ...,
+        ...
     ]
 
     moves_san: tuple[
         str,
-        ...,
+        ...
     ]
 
     depth: int | None = None
@@ -123,26 +123,26 @@ class PrincipalVariation:
     score_bound: str = "exact"
     mate_unit: str = "moves"
 
-@dataclass(frozen=True,)
+@dataclass(frozen=True)
 class PositionAnalysisRequest:
     fen: str
     nodes: int = DEFAULT_NODES
     multipv: int = DEFAULT_MULTIPV
 
-@dataclass(frozen=True,)
+@dataclass(frozen=True)
 class PositionAnalysis:
     fen: str
     evaluation: EngineEvaluation
 
     principal_variations: tuple[
         PrincipalVariation,
-        ...,
+        ...
     ]
 
     score_perspective: str = "white"
 
-@dataclass(frozen=True,)
-class MoveAnalysis(ParsedMove,):
+@dataclass(frozen=True)
+class MoveAnalysis(ParsedMove):
     evaluation_before: EngineEvaluation
     evaluation_after: EngineEvaluation
     best_move_san: str
@@ -152,14 +152,14 @@ class MoveAnalysis(ParsedMove,):
 
     principal_variations: tuple[
         PrincipalVariation,
-        ...,
+        ...
     ]
 
     nodes: int
     was_reanalyzed: bool
     is_critical: bool
 
-@dataclass(frozen=True,)
+@dataclass(frozen=True)
 class EngineMetadata:
     name: str
     version: str | None
@@ -169,11 +169,11 @@ class EngineMetadata:
     threads: int
     hash_mb: int
 
-@dataclass(frozen=True,)
+@dataclass(frozen=True)
 class GameAnalysis:
     headers: Mapping[
         str,
-        str,
+        str
     ]
 
     initial_fen: str
@@ -181,19 +181,19 @@ class GameAnalysis:
 
     moves: tuple[
         MoveAnalysis,
-        ...,
+        ...
     ]
 
     engine: EngineMetadata
 
-@dataclass(frozen=True,)
+@dataclass(frozen=True)
 class PositionFeatures:
     legal_move_count: int
     is_check: bool
     is_checkmate: bool
     is_stalemate: bool
 
-@dataclass(frozen=True,)
+@dataclass(frozen=True)
 class MoveReview:
     analysis: MoveAnalysis
     is_best_move: bool
@@ -204,7 +204,7 @@ class MoveReview:
     features_before: PositionFeatures
     features_after: PositionFeatures
 
-@dataclass(frozen=True,)
+@dataclass(frozen=True)
 class PlayerGameSummary:
     side: Side
     move_count: int
@@ -222,14 +222,14 @@ class PlayerGameSummary:
 
     critical_plies: tuple[
         int,
-        ...,
+        ...
     ]
 
-@dataclass(frozen=True,)
+@dataclass(frozen=True)
 class GameReview:
     headers: Mapping[
         str,
-        str,
+        str
     ]
 
     initial_fen: str
@@ -237,120 +237,120 @@ class GameReview:
 
     moves: tuple[
         MoveReview,
-        ...,
+        ...
     ]
 
     engine: EngineMetadata
 
     summaries: tuple[
         PlayerGameSummary,
-        ...,
+        ...
     ]
 
-class ValidatedGameBuilder(chess.pgn.GameBuilder,):
-    def begin_game(self,) -> None:
+class ValidatedGameBuilder(chess.pgn.GameBuilder):
+    def begin_game(self) -> None:
         super().begin_game()
         self.game.headers.clear()
         self.initial_ply = 0
         self.has_result = False
 
-    def end_headers(self,) -> None:
+    def end_headers(self) -> None:
         if self.game.headers.get(
             "Variant",
-            "Standard",
+            "Standard"
         ).lower() not in (
             "standard",
             "chess",
-            "normal",
+            "normal"
         ):
-            raise ValueError("Only standard chess PGN is supported.",)
+            raise ValueError("Only standard chess PGN is supported.")
 
         board = parse_board(self.game.headers.get(
             "FEN",
-            chess.STARTING_FEN,
-        ),)
+            chess.STARTING_FEN
+        ))
 
         self.initial_ply = board.ply()
 
-        if self.game.headers.get("SetUp",) == "1" and "FEN" not in self.game.headers:
-            raise ValueError("PGN SetUp=1 requires a FEN header.",)
+        if self.game.headers.get("SetUp") == "1" and "FEN" not in self.game.headers:
+            raise ValueError("PGN SetUp=1 requires a FEN header.")
 
         if self.game.headers.get(
             "Result",
-            "*",
+            "*"
         ) not in ("*", "1-0", "0-1", "1/2-1/2"):
-            raise ValueError("Invalid PGN Result header.",)
+            raise ValueError("Invalid PGN Result header.")
 
     def parse_san(
         self,
         board: chess.Board,
-        san: str,
+        san: str
     ) -> chess.Move:
         if self.has_result:
-            raise ValueError("PGN contains moves after its result.",)
+            raise ValueError("PGN contains moves after its result.")
 
         try:
             move = super().parse_san(
                 board,
-                san,
+                san
             )
 
             if move not in board.legal_moves:
-                raise ValueError("Null moves are not legal game moves.",)
+                raise ValueError("Null moves are not legal game moves.")
 
             return move
         except ValueError as exception:
             raise ValueError(f"Illegal SAN {san!r} at move {board.fullmove_number}, "
-                f"ply {board.ply() - self.initial_ply + 1}: {exception}",) from exception
+                f"ply {board.ply() - self.initial_ply + 1}: {exception}") from exception
 
     def visit_result(
         self,
-        result: str,
+        result: str
     ) -> None:
         header_result = self.game.headers.get(
             "Result",
-            "*",
+            "*"
         )
 
         if self.has_result or (header_result != "*" and header_result != result):
-            raise ValueError("PGN has conflicting or duplicate results.",)
+            raise ValueError("PGN has conflicting or duplicate results.")
 
         self.has_result = True
-        super().visit_result(result,)
+        super().visit_result(result)
 
     def handle_error(
         self,
-        error: Exception,
+        error: Exception
     ) -> None:
-        raise ValueError(f"Invalid PGN: {error}.",) from error
+        raise ValueError(f"Invalid PGN: {error}.") from error
 
-def validate_pgn_tokens(pgn: str,) -> None:
+def validate_pgn_tokens(pgn: str) -> None:
     token_pattern = re.compile(
         r"\s+|\ufeff|\{[^}]*\}|;[^\n]*|(?m:^%[^\n]*)|"
         r'(?m:^\[[A-Za-z0-9][A-Za-z0-9_+#=:-]*\s+"[^\r\n]*"\][ \t]*$)|'
         r"\d+\.(?:\.\.)?|(?:" + chess.pgn.MOVETEXT_REGEX.pattern + r")[+#]?",
-        re.VERBOSE,
+        re.VERBOSE
     )
 
     offset = 0
     variation_depth = 0
     has_movetext = False
 
-    while offset < len(pgn,):
+    while offset < len(pgn):
         match = token_pattern.match(
             pgn,
-            offset,
+            offset
         )
 
-        if match is None or match.group().startswith("{",) and not match.group().endswith("}",):
-            raise ValueError(f"Malformed PGN near character {offset + 1}: {pgn[offset : offset + 32]!r}.",)
+        if match is None or match.group().startswith("{") and not match.group().endswith("}"):
+            raise ValueError(f"Malformed PGN near character {offset + 1}: {pgn[offset : offset + 32]!r}.")
 
         token = match.group()
 
-        if token.startswith("[",):
+        if token.startswith("["):
             if has_movetext:
-                raise ValueError("PGN headers must precede movetext; submit exactly one game.",)
-        elif not token.isspace() and not token.startswith(("{", ";", "%", "\ufeff"),):
+                raise ValueError("PGN headers must precede movetext; submit exactly one game.")
+        elif not token.isspace() and not token.startswith(("{", ";", "%", "\ufeff")):
             has_movetext = True
 
         if token == "(":
@@ -359,64 +359,64 @@ def validate_pgn_tokens(pgn: str,) -> None:
             variation_depth -= 1
 
             if variation_depth < 0:
-                raise ValueError("PGN has an unmatched variation closing parenthesis.",)
+                raise ValueError("PGN has an unmatched variation closing parenthesis.")
 
         offset = match.end()
 
     if variation_depth:
-        raise ValueError("PGN has an unclosed variation.",)
+        raise ValueError("PGN has an unclosed variation.")
 
-def parse_game(pgn: str,) -> ParsedGame:
+def parse_game(pgn: str) -> ParsedGame:
     if not pgn.strip():
-        raise ValueError("PGN must be non-empty.",)
+        raise ValueError("PGN must be non-empty.")
 
-    if len(pgn.encode("utf-8",),) > MAX_PGN_BYTES:
-        raise ValueError(f"PGN must contain at most {MAX_PGN_BYTES} UTF-8 bytes.",)
+    if len(pgn.encode("utf-8")) > MAX_PGN_BYTES:
+        raise ValueError(f"PGN must contain at most {MAX_PGN_BYTES} UTF-8 bytes.")
 
     pgn = pgn.replace(
         "\r\n",
-        "\n",
+        "\n"
     ).replace(
         "\r",
-        "\n",
-    ).lstrip("\ufeff",)
+        "\n"
+    ).lstrip("\ufeff")
 
-    validate_pgn_tokens(pgn,)
-    stream = io.StringIO(pgn,)
+    validate_pgn_tokens(pgn)
+    stream = io.StringIO(pgn)
 
     game = chess.pgn.read_game(
         stream,
-        Visitor=ValidatedGameBuilder,
+        Visitor=ValidatedGameBuilder
     )
 
     if game is None:
-        raise ValueError("PGN must contain a game.",)
+        raise ValueError("PGN must contain a game.")
 
     if chess.pgn.read_game(
         stream,
-        Visitor=ValidatedGameBuilder,
+        Visitor=ValidatedGameBuilder
     ) is not None:
-        raise ValueError("Submit exactly one PGN game.",)
+        raise ValueError("Submit exactly one PGN game.")
 
-    board = parse_board(game.board().fen(),)
+    board = parse_board(game.board().fen())
     initial_fen = board.fen()
     moves: list[ParsedMove] = []
 
     for ply, node in enumerate(
         game.mainline(),
-        start=1,
+        start=1
     ):
         if ply > MAX_GAME_PLIES:
-            raise ValueError(f"Game exceeds {MAX_GAME_PLIES} plies.",)
+            raise ValueError(f"Game exceeds {MAX_GAME_PLIES} plies.")
 
         if board.is_game_over() or node.move not in board.legal_moves:
-            raise ValueError("PGN continues beyond an automatic terminal state or contains an illegal move.",)
+            raise ValueError("PGN continues beyond an automatic terminal state or contains an illegal move.")
 
         fen_before = board.fen()
-        san = board.san(node.move,)
+        san = board.san(node.move)
         side: Side = "white" if board.turn else "black"
         move_number = board.fullmove_number
-        board.push(node.move,)
+        board.push(node.move)
 
         moves.append(ParsedMove(
             ply,
@@ -429,20 +429,20 @@ def parse_game(pgn: str,) -> ParsedGame:
             node.comment or None,
             node.clock(),
             node.emt(),
-            tuple(sorted(node.nags,),),
-        ),)
+            tuple(sorted(node.nags))
+        ))
 
     return ParsedGame(
-        dict(game.headers,),
+        dict(game.headers),
         initial_fen,
-        game.headers.get("Result",),
-        tuple(moves,),
+        game.headers.get("Result"),
+        tuple(moves)
     )
 
 def normalize_evaluation(
     centipawns: int | None,
     mate_in: int | None,
-    turn: chess.Color,
+    turn: chess.Color
 ) -> EngineEvaluation:
     sign = 1 if turn == chess.WHITE else -1
 
@@ -456,22 +456,22 @@ def normalize_evaluation(
         return EngineEvaluation(
             None,
             mate,
-            mating_side,
+            mating_side
         )
 
     if centipawns is None:
-        raise RuntimeError("Stockfish returned a variation without an evaluation.",)
+        raise RuntimeError("Stockfish returned a variation without an evaluation.")
 
     return EngineEvaluation(
         centipawns * sign,
-        None,
+        None
     )
 
 def analyze_board(
     board: chess.Board,
     engine: StockfishClient,
     nodes: int,
-    multipv: int,
+    multipv: int
 ) -> PositionAnalysis:
     if board.is_checkmate():
         return PositionAnalysis(
@@ -479,98 +479,98 @@ def analyze_board(
             normalize_evaluation(
                 None,
                 0,
-                board.turn,
+                board.turn
             ),
-            (),
+            ()
         )
 
-    if board.is_game_over(claim_draw=False,):
+    if board.is_game_over(claim_draw=False):
         return PositionAnalysis(
             board.fen(),
             EngineEvaluation(
                 0,
-                None,
+                None
             ),
-            (),
+            ()
         )
 
     lines = engine.analyze(
         board,
         multipv,
-        nodes,
+        nodes
     )
 
     variations: list[PrincipalVariation] = []
 
     for rank, line in enumerate(
         lines,
-        start=1,
+        start=1
     ):
         moves = get_variation(
             board,
-            line["pv"][:MAX_VARIATION_PLIES],
+            line["pv"][:MAX_VARIATION_PLIES]
         )
 
         if not moves:
-            raise RuntimeError(f"Stockfish returned an invalid root move for {board.fen()} (rank {rank}).",)
+            raise RuntimeError(f"Stockfish returned an invalid root move for {board.fen()} (rank {rank}).")
 
         variations.append(PrincipalVariation(
             rank,
             normalize_evaluation(
                 line["centipawns"],
                 line["mate_in"],
-                board.turn,
+                board.turn
             ),
-            tuple((move["uci"] for move in moves),),
-            tuple((move["san"] for move in moves),),
-            line.get("depth",),
-            line.get("actual_nodes",),
-            line.get("engine_time_ms",),
-            score_bound=("upper" if line.get("score_bound",) == "lower" else "lower") if not board.turn and line.get(
+            tuple((move["uci"] for move in moves)),
+            tuple((move["san"] for move in moves)),
+            line.get("depth"),
+            line.get("actual_nodes"),
+            line.get("engine_time_ms"),
+            score_bound=("upper" if line.get("score_bound") == "lower" else "lower") if not board.turn and line.get(
                 "score_bound",
-                "exact",
+                "exact"
             ) != "exact" else line.get(
                 "score_bound",
-                "exact",
-            ),
-        ),)
+                "exact"
+            )
+        ))
 
     if not variations:
-        raise RuntimeError(f"Stockfish returned no variations for {board.fen()}.",)
+        raise RuntimeError(f"Stockfish returned no variations for {board.fen()}.")
 
     return PositionAnalysis(
         board.fen(),
         variations[0].evaluation,
-        tuple(variations,),
+        tuple(variations)
     )
 
 def analyze_positions(
     positions: Sequence[PositionAnalysisRequest],
-    engine: StockfishClient,
+    engine: StockfishClient
 ) -> tuple[
     PositionAnalysis,
-    ...,
+    ...
 ]:
-    if not 1 <= len(positions,) <= MAX_BATCH_POSITIONS:
-        raise ValueError(f"Positions must contain between 1 and {MAX_BATCH_POSITIONS} requests.",)
+    if not 1 <= len(positions) <= MAX_BATCH_POSITIONS:
+        raise ValueError(f"Positions must contain between 1 and {MAX_BATCH_POSITIONS} requests.")
 
     boards: list[chess.Board] = []
 
-    for index, request in enumerate(positions,):
+    for index, request in enumerate(positions):
         try:
-            validate_nodes(request.nodes,)
-            validate_multipv(request.multipv,)
-            boards.append(parse_board(request.fen,),)
+            validate_nodes(request.nodes)
+            validate_multipv(request.multipv)
+            boards.append(parse_board(request.fen))
         except (ValueError, TypeError) as exception:
-            raise ValueError(f"Invalid position request {index + 1}: {exception}.",) from exception
+            raise ValueError(f"Invalid position request {index + 1}: {exception}.") from exception
 
     cache: dict[
         tuple[
             str,
             int,
-            int,
+            int
         ],
-        PositionAnalysis,
+        PositionAnalysis
     ] = {}
 
     results: list[PositionAnalysis] = []
@@ -578,7 +578,7 @@ def analyze_positions(
     for request, board in zip(
         positions,
         boards,
-        strict=True,
+        strict=True
     ):
         key = (board.fen(), request.nodes, request.multipv)
 
@@ -587,30 +587,30 @@ def analyze_positions(
                 board,
                 engine,
                 request.nodes,
-                request.multipv,
+                request.multipv
             )
 
-        results.append(cache[key],)
+        results.append(cache[key])
 
-    return tuple(results,)
+    return tuple(results)
 
 def calculate_centipawn_loss(
     before: EngineEvaluation,
     after: EngineEvaluation,
-    side: Side,
+    side: Side
 ) -> int | None:
     if before.centipawns is None or after.centipawns is None:
         return None
 
     return max(
         0,
-        (before.centipawns - after.centipawns) * (1 if side == "white" else -1),
+        (before.centipawns - after.centipawns) * (1 if side == "white" else -1)
     )
 
 def is_mate_transition(
     before: EngineEvaluation,
     after: EngineEvaluation,
-    side: Side,
+    side: Side
 ) -> bool:
     if before.mating_side != after.mating_side:
         return True
@@ -620,21 +620,21 @@ def is_mate_transition(
 
     expected_distance = max(
         0,
-        abs(before.mate_in,) - (before.mating_side == side),
+        abs(before.mate_in) - (before.mating_side == side)
     )
 
-    return abs(abs(after.mate_in,) - expected_distance,) >= MATE_LENGTH_CHANGE
+    return abs(abs(after.mate_in) - expected_distance) >= MATE_LENGTH_CHANGE
 
 def is_critical_move(
     before: EngineEvaluation,
     after: EngineEvaluation,
     side: Side,
-    critical_loss_cp: int,
+    critical_loss_cp: int
 ) -> bool:
     loss = calculate_centipawn_loss(
         before,
         after,
-        side,
+        side
     )
 
     if loss is not None and loss >= critical_loss_cp:
@@ -643,7 +643,7 @@ def is_critical_move(
     if is_mate_transition(
         before,
         after,
-        side,
+        side
     ):
         return True
 
@@ -655,13 +655,13 @@ def is_critical_move(
     return (
         first * second < 0
         and min(
-            abs(first,),
-            abs(second,),
+            abs(first),
+            abs(second)
         ) >= SUBSTANTIAL_ADVANTAGE_CP
-        or abs(first,) >= SUBSTANTIAL_ADVANTAGE_CP
-        and abs(second,) <= EQUAL_POSITION_CP
-        or abs(first,) <= EQUAL_POSITION_CP
-        and abs(second,) >= SUBSTANTIAL_ADVANTAGE_CP
+        or abs(first) >= SUBSTANTIAL_ADVANTAGE_CP
+        and abs(second) <= EQUAL_POSITION_CP
+        or abs(first) <= EQUAL_POSITION_CP
+        and abs(second) >= SUBSTANTIAL_ADVANTAGE_CP
     )
 
 def validate_game_options(
@@ -669,30 +669,30 @@ def validate_game_options(
     initial_nodes: int,
     critical_nodes: int,
     multipv: int,
-    critical_loss_cp: int,
+    critical_loss_cp: int
 ) -> None:
     if side not in ("white", "black", "both"):
-        raise ValueError("Side must be white, black, or both.",)
+        raise ValueError("Side must be white, black, or both.")
 
-    validate_nodes(initial_nodes,)
-    validate_nodes(critical_nodes,)
-    validate_multipv(multipv,)
+    validate_nodes(initial_nodes)
+    validate_nodes(critical_nodes)
+    validate_multipv(multipv)
 
     if critical_nodes < initial_nodes:
-        raise ValueError("Critical_nodes must be at least initial_nodes.",)
+        raise ValueError("Critical_nodes must be at least initial_nodes.")
 
     if (
         isinstance(
             critical_loss_cp,
-            bool,
+            bool
         )
         or not isinstance(
             critical_loss_cp,
-            int,
+            int
         )
         or critical_loss_cp < 0
     ):
-        raise ValueError("Critical_loss_cp must be a non-negative integer.",)
+        raise ValueError("Critical_loss_cp must be a non-negative integer.")
 
 def analyze_game(
     pgn: str,
@@ -701,59 +701,59 @@ def analyze_game(
     initial_nodes: int = 20_000,
     critical_nodes: int = 250_000,
     multipv: int = 3,
-    critical_loss_cp: int = 40,
+    critical_loss_cp: int = 40
 ) -> GameAnalysis:
     validate_game_options(
         side,
         initial_nodes,
         critical_nodes,
         multipv,
-        critical_loss_cp,
+        critical_loss_cp
     )
 
-    game = parse_game(pgn,)
+    game = parse_game(pgn)
 
     if not game.moves:
-        raise ValueError("Game analysis requires at least one played move.",)
+        raise ValueError("Game analysis requires at least one played move.")
 
-    selected = tuple((move for move in game.moves if side == "both" or move.side == side),)
+    selected = tuple((move for move in game.moves if side == "both" or move.side == side))
 
     boards: dict[
         str,
-        chess.Board,
+        chess.Board
     ] = {}
 
     cache: dict[
         tuple[
             str,
             int,
-            int,
+            int
         ],
-        PositionAnalysis,
+        PositionAnalysis
     ] = {}
 
-    history_board = parse_board(game.initial_fen,)
+    history_board = parse_board(game.initial_fen)
     boards[history_board.fen()] = history_board.copy()
 
     for parsed_move in game.moves:
-        history_board.push_uci(parsed_move.uci,)
+        history_board.push_uci(parsed_move.uci)
         boards[history_board.fen()] = history_board.copy()
 
     def get_analysis(
         fen: str,
-        nodes: int,
+        nodes: int
     ) -> PositionAnalysis:
         key = (fen, nodes, multipv)
 
         if key not in cache:
             if fen not in boards:
-                boards[fen] = parse_board(fen,)
+                boards[fen] = parse_board(fen)
 
             cache[key] = analyze_board(
                 boards[fen],
                 engine,
                 nodes,
-                multipv,
+                multipv
             )
 
         return cache[key]
@@ -761,12 +761,12 @@ def analyze_game(
     for move in selected:
         get_analysis(
             move.fen_before,
-            initial_nodes,
+            initial_nodes
         )
 
         get_analysis(
             move.fen_after,
-            initial_nodes,
+            initial_nodes
         )
 
     critical_plies = {
@@ -775,14 +775,14 @@ def analyze_game(
         if is_critical_move(
             get_analysis(
                 move.fen_before,
-                initial_nodes,
+                initial_nodes
             ).evaluation,
             get_analysis(
                 move.fen_after,
-                initial_nodes,
+                initial_nodes
             ).evaluation,
             move.side,
-            critical_loss_cp,
+            critical_loss_cp
         )
     }
 
@@ -794,16 +794,16 @@ def analyze_game(
 
         before = get_analysis(
             move.fen_before,
-            nodes,
+            nodes
         )
 
         after = get_analysis(
             move.fen_after,
-            nodes,
+            nodes
         )
 
         if not before.principal_variations:
-            raise ValueError(f"Cannot analyze ply {move.ply}: move played from a terminal position.",)
+            raise ValueError(f"Cannot analyze ply {move.ply}: move played from a terminal position.")
 
         best = before.principal_variations[0]
 
@@ -813,7 +813,7 @@ def analyze_game(
                 for variation in before.principal_variations
                 if variation.moves_uci[0] == move.uci
             ),
-            None,
+            None
         )
 
         analyses.append(MoveAnalysis(
@@ -836,19 +836,19 @@ def analyze_game(
             calculate_centipawn_loss(
                 before.evaluation,
                 after.evaluation,
-                move.side,
+                move.side
             ),
             before.principal_variations,
             nodes,
             is_critical and critical_nodes > initial_nodes,
-            is_critical,
-        ),)
+            is_critical
+        ))
 
     return GameAnalysis(
         game.headers,
         game.initial_fen,
         game.result,
-        tuple(analyses,),
+        tuple(analyses),
         EngineMetadata(
             engine.name,
             engine.version,
@@ -857,28 +857,28 @@ def analyze_game(
             multipv,
             engine.configuration.threads_per_worker if hasattr(
                 engine,
-                "configuration",
+                "configuration"
             ) else ENGINE_THREADS,
             engine.configuration.hash_mb_per_worker if hasattr(
                 engine,
-                "configuration",
-            ) else ENGINE_HASH_MB,
-        ),
+                "configuration"
+            ) else ENGINE_HASH_MB
+        )
     )
 
-def get_position_features(fen: str,) -> PositionFeatures:
-    board = parse_board(fen,)
+def get_position_features(fen: str) -> PositionFeatures:
+    board = parse_board(fen)
 
     return PositionFeatures(
         board.legal_moves.count(),
         board.is_check(),
         board.is_checkmate(),
-        board.is_stalemate(),
+        board.is_stalemate()
     )
 
 def classify_move(
     move: MoveAnalysis,
-    legal_move_count: int,
+    legal_move_count: int
 ) -> MoveClassification:
     if legal_move_count == 1:
         return "forced"
@@ -904,7 +904,7 @@ def classify_move(
                 if before.mating_side == move.side and is_mate_transition(
                     before,
                     after,
-                    move.side,
+                    move.side
                 )
                 else "excellent"
             )
@@ -918,7 +918,7 @@ def classify_move(
         return "best"
 
     if move.centipawn_loss is None:
-        raise ValueError("Non-mate move is missing its centipawn loss.",)
+        raise ValueError("Non-mate move is missing its centipawn loss.")
 
     for upper_bound, classification in CLASSIFICATION_THRESHOLDS:
         if move.centipawn_loss <= upper_bound:
@@ -928,9 +928,9 @@ def classify_move(
 
 def summarize_player(
     side: Side,
-    moves: Sequence[MoveReview],
+    moves: Sequence[MoveReview]
 ) -> PlayerGameSummary:
-    selected = tuple((move for move in moves if move.analysis.side == side),)
+    selected = tuple((move for move in moves if move.analysis.side == side))
 
     losses = [
         move.analysis.centipawn_loss
@@ -938,7 +938,7 @@ def summarize_player(
         if move.analysis.centipawn_loss is not None
     ]
 
-    largest = max(losses,) if losses else None
+    largest = max(losses) if losses else None
 
     largest_ply = next(
         (
@@ -946,24 +946,24 @@ def summarize_player(
             for move in selected
             if largest is not None and move.analysis.centipawn_loss == largest
         ),
-        None,
+        None
     )
 
     return PlayerGameSummary(
         side,
-        len(selected,),
-        sum((move.classification == "forced" for move in selected),),
-        sum((move.classification == "best" for move in selected),),
-        sum((move.classification == "excellent" for move in selected),),
-        sum((move.classification == "good" for move in selected),),
-        sum((move.classification == "inaccuracy" for move in selected),),
-        sum((move.classification == "mistake" for move in selected),),
-        sum((move.classification == "blunder" for move in selected),),
-        float(mean(losses,),) if losses else None,
-        float(median(losses,),) if losses else None,
+        len(selected),
+        sum((move.classification == "forced" for move in selected)),
+        sum((move.classification == "best" for move in selected)),
+        sum((move.classification == "excellent" for move in selected)),
+        sum((move.classification == "good" for move in selected)),
+        sum((move.classification == "inaccuracy" for move in selected)),
+        sum((move.classification == "mistake" for move in selected)),
+        sum((move.classification == "blunder" for move in selected)),
+        float(mean(losses)) if losses else None,
+        float(median(losses)) if losses else None,
         largest,
         largest_ply,
-        tuple((move.analysis.ply for move in selected if move.analysis.is_critical),),
+        tuple((move.analysis.ply for move in selected if move.analysis.is_critical))
     )
 
 def review_game(
@@ -973,7 +973,7 @@ def review_game(
     initial_nodes: int = 20_000,
     critical_nodes: int = 250_000,
     multipv: int = 3,
-    critical_loss_cp: int = 40,
+    critical_loss_cp: int = 40
 ) -> GameReview:
     game = analyze_game(
         pgn,
@@ -982,12 +982,12 @@ def review_game(
         initial_nodes,
         critical_nodes,
         multipv,
-        critical_loss_cp,
+        critical_loss_cp
     )
 
     features: dict[
         str,
-        PositionFeatures,
+        PositionFeatures
     ] = {}
 
     reviews: list[MoveReview] = []
@@ -995,7 +995,7 @@ def review_game(
     for move in game.moves:
         for fen in (move.fen_before, move.fen_after):
             if fen not in features:
-                features[fen] = get_position_features(fen,)
+                features[fen] = get_position_features(fen)
 
         before, after = features[move.fen_before], features[move.fen_after]
 
@@ -1007,25 +1007,25 @@ def review_game(
             before.legal_move_count,
             classify_move(
                 move,
-                before.legal_move_count,
+                before.legal_move_count
             ),
             before,
-            after,
-        ),)
+            after
+        ))
 
     sides: tuple[
         Side,
-        ...,
+        ...
     ] = ("white", "black") if side == "both" else (side,)
 
     return GameReview(
         game.headers,
         game.initial_fen,
         game.result,
-        tuple(reviews,),
+        tuple(reviews),
         game.engine,
         tuple((summarize_player(
             player,
-            reviews,
-        ) for player in sides),),
+            reviews
+        ) for player in sides))
     )

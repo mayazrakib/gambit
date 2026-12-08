@@ -1,4 +1,4 @@
-import type { BoardMark, } from "@mayazrakib/chessboard";
+import type { BoardMark } from "@mayazrakib/chessboard";
 
 export type OpponentSettings = {
     player_color: "white" | "black";
