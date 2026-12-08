@@ -12,7 +12,14 @@ def register_fact_tools(
 ):
     @server.resource("gambit://contracts/v3/facts")
     def get_structured_contract() -> str:
-        return json.dumps({"schema_version": 3, "response": StructuredResponse.model_json_schema(), "position_reference": PositionReference.model_json_schema(), "fact_query": ChessFactQuery.model_json_schema(), "fact_query_result": FactQueryResult.model_json_schema(), "move_observation": MoveObservation.model_json_schema()})
+        return json.dumps({
+            "schema_version": 3,
+            "response": StructuredResponse.model_json_schema(),
+            "position_reference": PositionReference.model_json_schema(),
+            "fact_query": ChessFactQuery.model_json_schema(),
+            "fact_query_result": FactQueryResult.model_json_schema(),
+            "move_observation": MoveObservation.model_json_schema()
+        })
 
     @server.tool(description="Get board state, material, legal moves, and optional rules answers without engine search. Supply fen with optional history, or game_id with expected_revision. Up to 64 queries and 24 hypothetical continuation plies. Attacks, legal captures, and pins are distinct; unknown repetition history stays unknown.")
     def get_position(

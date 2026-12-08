@@ -79,4 +79,13 @@ def clean_runtime(
             path.unlink(missing_ok=True)
             removed += 1
 
-    return {'status': 'applied' if should_apply else 'preview', 'root': str(root), 'targets': inventory, 'removed_files': removed, 'remaining_owned_artifacts': sum((path.exists() for path in targets)), 'skipped_links': sorted(set(skipped_links)), 'unclassified_files': unclassified, 'limitation_codes': ['only_inspected_runtime_root', 'unclassified_files_preserved', 'not_forensic_erasure']}
+    return {
+        'status': 'applied' if should_apply else 'preview',
+        'root': str(root),
+        'targets': inventory,
+        'removed_files': removed,
+        'remaining_owned_artifacts': sum((path.exists() for path in targets)),
+        'skipped_links': sorted(set(skipped_links)),
+        'unclassified_files': unclassified,
+        'limitation_codes': ['only_inspected_runtime_root', 'unclassified_files_preserved', 'not_forensic_erasure']
+    }

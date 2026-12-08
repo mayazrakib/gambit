@@ -71,7 +71,15 @@ def read_pgn(
 
     game = parse_game(pgn)
 
-    return {'status': 'available', 'source': {'lichess': 'https://lichess.org', 'explorer': 'https://explorer.lichess.org'}[provider] + path, 'pgn': pgn, 'headers': dict(game.headers), 'license': None, 'evidence_kind': 'attributed_source', 'limitation_codes': ['source_commentary_not_engine_verified', 'license_not_supplied_by_endpoint']}
+    return {
+        'status': 'available',
+        'source': {'lichess': 'https://lichess.org', 'explorer': 'https://explorer.lichess.org'}[provider] + path,
+        'pgn': pgn,
+        'headers': dict(game.headers),
+        'license': None,
+        'evidence_kind': 'attributed_source',
+        'limitation_codes': ['source_commentary_not_engine_verified', 'license_not_supplied_by_endpoint']
+    }
 
 def read_chesscom(
     http,
@@ -97,6 +105,20 @@ def read_chesscom(
             continue
 
         parsed = parse_game(entry['pgn'])
-        selected.append({'url': entry['url'], 'pgn': entry['pgn'], 'headers': dict(parsed.headers), 'end_time': entry.get('end_time'), 'time_control': entry.get('time_control')})
+        selected.append({
+            'url': entry['url'],
+            'pgn': entry['pgn'],
+            'headers': dict(parsed.headers),
+            'end_time': entry.get('end_time'),
+            'time_control': entry.get('time_control')
+        })
 
-    return {'status': 'available' if selected else 'empty', 'source': 'https://www.chess.com/news/view/published-data-api', 'year': year, 'month': month, 'games': selected, 'next_offset': offset + limit if len(games) > offset + limit else None, 'limitation_codes': ['provider_archive_may_lag', 'standard_chess_only', 'archive_bounded_by_response_bytes']}
+    return {
+        'status': 'available' if selected else 'empty',
+        'source': 'https://www.chess.com/news/view/published-data-api',
+        'year': year,
+        'month': month,
+        'games': selected,
+        'next_offset': offset + limit if len(games) > offset + limit else None,
+        'limitation_codes': ['provider_archive_may_lag', 'standard_chess_only', 'archive_bounded_by_response_bytes']
+    }

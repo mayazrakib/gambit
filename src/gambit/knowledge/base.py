@@ -124,7 +124,16 @@ class Knowledge:
             []
         )
 
-        return {'status': 'available' if matches else 'empty', 'fen': board.fen(), 'records': deepcopy(matches[offset:offset + limit]), 'next_offset': offset + limit if len(matches) > offset + limit else None, 'source': f'https://github.com/lichess-org/chess-openings/tree/{self.revision}', 'revision': self.revision, 'evidence_kind': 'opening_classification', 'limitation_codes': ['classification_not_complete_theory', 'corpus_move_not_quality_assessment']}
+        return {
+            'status': 'available' if matches else 'empty',
+            'fen': board.fen(),
+            'records': deepcopy(matches[offset:offset + limit]),
+            'next_offset': offset + limit if len(matches) > offset + limit else None,
+            'source': f'https://github.com/lichess-org/chess-openings/tree/{self.revision}',
+            'revision': self.revision,
+            'evidence_kind': 'opening_classification',
+            'limitation_codes': ['classification_not_complete_theory', 'corpus_move_not_quality_assessment']
+        }
 
     def search_openings(
         self,
@@ -138,7 +147,13 @@ class Knowledge:
         self.load()
         matches = [record for record in self.records if query.casefold() in record['name'].casefold()]
 
-        return {'status': 'available' if matches else 'empty', 'items': deepcopy(matches[offset:offset + limit]), 'next_offset': offset + limit if len(matches) > offset + limit else None, 'revision': self.revision, 'source': f'https://github.com/lichess-org/chess-openings/tree/{self.revision}'}
+        return {
+            'status': 'available' if matches else 'empty',
+            'items': deepcopy(matches[offset:offset + limit]),
+            'next_offset': offset + limit if len(matches) > offset + limit else None,
+            'revision': self.revision,
+            'source': f'https://github.com/lichess-org/chess-openings/tree/{self.revision}'
+        }
 
     def publish(
         self,

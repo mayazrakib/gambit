@@ -802,7 +802,15 @@ class AnalysisService:
         should_review: bool,
         cancellation: threading.Event
     ) -> None:
-        job = {"id": job_id, "status": "running", "completed_searches": 0, "pgn": pgn, "should_review": should_review, "schema_version": 3, "reused_searches": 0}
+        job = {
+            "id": job_id,
+            "status": "running",
+            "completed_searches": 0,
+            "pgn": pgn,
+            "should_review": should_review,
+            "schema_version": 3,
+            "reused_searches": 0
+        }
 
         self.store.put(
             "job",

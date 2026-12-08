@@ -27,7 +27,15 @@ def read_tablebase(
         if entry['category'] not in categories:
             raise ValueError('Unknown tablebase move category.')
 
-        moves.append({'uci': move.uci(), 'san': board.san(move), 'category': entry['category'], 'score_perspective': 'opponent_after_move', 'dtz_plies': validate_optional_integer(entry.get('dtz')), 'dtm_plies': validate_optional_integer(entry.get('dtm')), 'is_zeroing': entry.get('zeroing')})
+        moves.append({
+            'uci': move.uci(),
+            'san': board.san(move),
+            'category': entry['category'],
+            'score_perspective': 'opponent_after_move',
+            'dtz_plies': validate_optional_integer(entry.get('dtz')),
+            'dtm_plies': validate_optional_integer(entry.get('dtm')),
+            'is_zeroing': entry.get('zeroing')
+        })
 
     return {
         'status': 'unknown' if payload['category'] == 'unknown' else 'available',
@@ -79,7 +87,12 @@ def read_cloud(
             has_history=False
         )
 
-        lines.append({'moves_uci': moves[:24], 'is_truncated': len(moves) > 24, 'centipawns': validate_optional_integer(entry.get('cp')), 'mate_moves': validate_optional_integer(entry.get('mate'))})
+        lines.append({
+            'moves_uci': moves[:24],
+            'is_truncated': len(moves) > 24,
+            'centipawns': validate_optional_integer(entry.get('cp')),
+            'mate_moves': validate_optional_integer(entry.get('mate'))
+        })
 
     return {
         'status': 'available',

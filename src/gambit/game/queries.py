@@ -47,7 +47,13 @@ class ChessFactQuery(BaseModel):
 
     @model_validator(mode="after")
     def validate_arguments(self):
-        expected = {"geometric_attack": {"source_square", "target_square"}, "absolute_pin": {"source_square"}, "legal_move": {"move_uci"}, "legal_capture": {"move_uci"}, "capture": {"move_uci"}}
+        expected = {
+            "geometric_attack": {"source_square", "target_square"},
+            "absolute_pin": {"source_square"},
+            "legal_move": {"move_uci"},
+            "legal_capture": {"move_uci"},
+            "capture": {"move_uci"}
+        }
 
         supplied = {name for name in ("source_square", "target_square", "move_uci") if getattr(
             self,
@@ -126,7 +132,14 @@ def query_board_facts(
             )["history_scope"] != "complete":
                 reason = "incomplete_prior_history"
 
-        results.append({"query_index": index, "query": query.model_dump(exclude_none=True), "status": "unknown" if reason else "supported" if is_supported else "refuted", "evidence": data, "reason_code": reason, "evidence_kind": "rules_verified"})
+        results.append({
+            "query_index": index,
+            "query": query.model_dump(exclude_none=True),
+            "status": "unknown" if reason else "supported" if is_supported else "refuted",
+            "evidence": data,
+            "reason_code": reason,
+            "evidence_kind": "rules_verified"
+        })
 
     return results
 

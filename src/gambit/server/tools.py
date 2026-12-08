@@ -126,7 +126,15 @@ def register_tools(
 
     @server.tool(description='Get contract, retention, and provider capabilities without engine startup or network requests.')
     def get_capabilities() -> dict:
-        return {'contract_version': 3, 'persistent_data': ['opening_classifications'], 'temporary_state': ['active_game', 'engine_evidence', 'api_cache', 'analysis_jobs'], 'providers': ['lichess', 'explorer', 'tablebase', 'chesscom'], 'explanation_provider': 'client', 'limitations': ['finite_search_not_proof', 'client_explanation_unverified', 'provider_coverage_not_exhaustive'], 'game_sharing': 'same_process_only'}
+        return {
+            'contract_version': 3,
+            'persistent_data': ['opening_classifications'],
+            'temporary_state': ['active_game', 'engine_evidence', 'api_cache', 'analysis_jobs'],
+            'providers': ['lichess', 'explorer', 'tablebase', 'chesscom'],
+            'explanation_provider': 'client',
+            'limitations': ['finite_search_not_proof', 'client_explanation_unverified', 'provider_coverage_not_exhaustive'],
+            'game_sharing': 'same_process_only'
+        }
 
     @server.tool(description='Get selected evidence sections in one call. Defaults to local facts and instant preliminary analysis. External sources are opt-in. Scores are White-relative.')
     async def get_evidence(
@@ -293,7 +301,13 @@ def register_tools(
 
     @server.resource('gambit://contracts/v3')
     def get_contract() -> dict:
-        return {'schema_version': 3, 'evidence_kinds': ['rules_verified', 'engine_analysis', 'opening_classification', 'observed_game_statistics', 'tablebase', 'attributed_source'], 'score_perspective': 'white_for_engine_scores', 'retention': 'openings_only_on_disk', 'limitations': ['finite_search_not_proof', 'client_explanation_unverified']}
+        return {
+            'schema_version': 3,
+            'evidence_kinds': ['rules_verified', 'engine_analysis', 'opening_classification', 'observed_game_statistics', 'tablebase', 'attributed_source'],
+            'score_perspective': 'white_for_engine_scores',
+            'retention': 'openings_only_on_disk',
+            'limitations': ['finite_search_not_proof', 'client_explanation_unverified']
+        }
 
     @server.prompt(description='Use matching chess evidence and qualify unsupported claims.')
     def analyze_chess(fen: str) -> str:

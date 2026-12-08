@@ -131,8 +131,24 @@ class LiveWorkspace:
             False
         )['fen']
 
-        marks = [{'from': directive['from'], 'to': directive['to'], 'color': 'blue', 'source': 'engine'} for directive in report['board_directives'] if directive.get('action') == 'add arrow' and directive.get('fen') == position]
-        teaching = {'schema_version': 3, 'facts': report.get('move_facts'), 'position_context': report['position_context'], 'evaluation': report['engine_evidence'].get('evaluation'), 'evidence_status': report['engine_evidence'].get('evidence_status'), 'intent': intent, 'profile': profile, 'analysis_id': report['engine_evidence'].get('id'), 'elapsed_ms': report['elapsed_ms'], 'revision': expected_revision}
+        marks = [{
+            'from': directive['from'],
+            'to': directive['to'],
+            'color': 'blue',
+            'source': 'engine'
+        } for directive in report['board_directives'] if directive.get('action') == 'add arrow' and directive.get('fen') == position]
+        teaching = {
+            'schema_version': 3,
+            'facts': report.get('move_facts'),
+            'position_context': report['position_context'],
+            'evaluation': report['engine_evidence'].get('evaluation'),
+            'evidence_status': report['engine_evidence'].get('evidence_status'),
+            'intent': intent,
+            'profile': profile,
+            'analysis_id': report['engine_evidence'].get('id'),
+            'elapsed_ms': report['elapsed_ms'],
+            'revision': expected_revision
+        }
         check_request_active()
 
         if cached is None or game['annotations'] != marks or game['teaching'] != teaching or game.get('teaching_request') != game.get('completed_teaching_request'):
@@ -170,7 +186,13 @@ class LiveWorkspace:
         )
 
         if cached is not None and known_analysis_id is not None and known_analysis_id == report['engine_evidence'].get('id'):
-            return {'live_game': live_game, 'analysis_id': known_analysis_id, 'is_unchanged': True, 'annotations_applied': len(marks), 'elapsed_ms': elapsed_ms}
+            return {
+                'live_game': live_game,
+                'analysis_id': known_analysis_id,
+                'is_unchanged': True,
+                'annotations_applied': len(marks),
+                'elapsed_ms': elapsed_ms
+            }
 
         response = {name: deepcopy(report[name]) for name in ('schema_version', 'response_mode', 'is_compact', 'position_context', 'engine_evidence', 'move_facts', 'position_reference', 'limitation_codes') if name in report}
 

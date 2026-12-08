@@ -13,7 +13,12 @@ import httpx
 from gambit.engine.client import check_request_active
 from gambit.infrastructure.configuration import Configuration
 
-HOSTS = {'lichess': 'https://lichess.org', 'explorer': 'https://explorer.lichess.org', 'tablebase': 'https://tablebase.lichess.ovh', 'chesscom': 'https://api.chess.com'}
+HOSTS = {
+    'lichess': 'https://lichess.org',
+    'explorer': 'https://explorer.lichess.org',
+    'tablebase': 'https://tablebase.lichess.ovh',
+    'chesscom': 'https://api.chess.com'
+}
 
 class ProviderFailure(Exception):
     def __init__(

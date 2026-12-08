@@ -61,7 +61,11 @@ class Opponent:
                     "name",
                     "Stockfish"
                 ),
-                "options": {name: {"min": option.min, "max": option.max, "default": option.default} for name, option in engine.options.items() if name in ("Skill Level", "UCI_Elo", "UCI_LimitStrength", "Threads", "Hash")}
+                "options": {name: {
+                    "min": option.min,
+                    "max": option.max,
+                    "default": option.default
+                } for name, option in engine.options.items() if name in ("Skill Level", "UCI_Elo", "UCI_LimitStrength", "Threads", "Hash")}
             }
 
             return self.capabilities
@@ -72,7 +76,12 @@ class Opponent:
     ) -> dict:
         configuration = OpponentSettings(**settings)
         capabilities = self.get_capabilities()
-        values = {"Threads": configuration.threads, "Hash": configuration.hash_mb, "UCI_LimitStrength": configuration.strength_mode == "elo", "Skill Level": configuration.skill_level if configuration.strength_mode == "skill" else 20}
+        values = {
+            "Threads": configuration.threads,
+            "Hash": configuration.hash_mb,
+            "UCI_LimitStrength": configuration.strength_mode == "elo",
+            "Skill Level": configuration.skill_level if configuration.strength_mode == "skill" else 20
+        }
 
         if configuration.strength_mode == "elo":
             values["UCI_Elo"] = configuration.target_elo
