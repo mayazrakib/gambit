@@ -72,12 +72,14 @@ def export_position(
 
     for notation in history:
         move = chess.Move.from_uci(notation)
+
         moves.append({
             "san": replay.san(move),
             "uci": notation,
             "number": replay.fullmove_number,
             "color": "white" if replay.turn else "black"
         })
+
         replay.push(move)
 
     pgn = chess.pgn.Game.from_board(board)

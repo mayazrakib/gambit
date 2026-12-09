@@ -775,6 +775,7 @@ class AnalysisService:
             self.jobs = {key: pair for key, pair in self.jobs.items() if not pair[0].done()}
             job_id = str(uuid4())
             cancellation = threading.Event()
+
             job = {
                 "id": job_id,
                 "status": "queued",

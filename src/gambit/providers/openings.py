@@ -20,6 +20,7 @@ def read_opening(
     for entry in payload['moves'][:options.limit]:
         move = board.parse_uci(entry['uci'])
         counts = Outcomes.model_validate(entry).model_dump()
+
         moves.append({
             'uci': move.uci(),
             'san': board.san(move),

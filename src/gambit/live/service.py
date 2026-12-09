@@ -208,6 +208,7 @@ class LiveWorkspace:
             'elapsed_ms': elapsed_ms,
             'is_cached': cached is not None
         })
+
         response['position_reference'].update(live_game)
 
         return response

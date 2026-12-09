@@ -282,6 +282,7 @@ def test_legacy_response_adapter_preserves_user_text_and_removes_generated_prose
         "reasoning": "My reasoning",
         "source_text": {"message": "Attributed quotation"}
     }
+
     result = validate_public_result(source)
     assert result["schema_version"] == 3
     assert "speech_plan" not in result
