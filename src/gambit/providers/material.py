@@ -105,6 +105,7 @@ def read_chesscom(
             continue
 
         parsed = parse_game(entry['pgn'])
+
         selected.append({
             'url': entry['url'],
             'pgn': entry['pgn'],

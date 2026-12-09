@@ -76,6 +76,7 @@ class Opponent:
     ) -> dict:
         configuration = OpponentSettings(**settings)
         capabilities = self.get_capabilities()
+
         values = {
             "Threads": configuration.threads,
             "Hash": configuration.hash_mb,

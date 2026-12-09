@@ -137,6 +137,7 @@ class LiveWorkspace:
             'color': 'blue',
             'source': 'engine'
         } for directive in report['board_directives'] if directive.get('action') == 'add arrow' and directive.get('fen') == position]
+
         teaching = {
             'schema_version': 3,
             'facts': report.get('move_facts'),
@@ -149,6 +150,7 @@ class LiveWorkspace:
             'elapsed_ms': report['elapsed_ms'],
             'revision': expected_revision
         }
+
         check_request_active()
 
         if cached is None or game['annotations'] != marks or game['teaching'] != teaching or game.get('teaching_request') != game.get('completed_teaching_request'):
