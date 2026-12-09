@@ -37,7 +37,16 @@ def test_tailnet_ui_requires_configured_host_origin_and_loopback(monkeypatch):
         if request_origin is not None:
             headers.append((b"origin", request_origin.encode()))
 
-        return Request({"type": "http", "method": "GET", "scheme": "http", "path": path, "query_string": b"", "headers": headers, "client": (client, 1234), "server": ("127.0.0.1", 3025)})
+        return Request({
+            "type": "http",
+            "method": "GET",
+            "scheme": "http",
+            "path": path,
+            "query_string": b"",
+            "headers": headers,
+            "client": (client, 1234),
+            "server": ("127.0.0.1", 3025)
+        })
 
     host = "olympus.example.ts.net:8445"
 
@@ -281,7 +290,14 @@ def test_compact_reads_cached_turns_and_hidden_hints(games):
     ):
         calls.append(options)
 
-        return {"engine_evidence": {"id": "analysis-1"}, "position_reference": {"fen": fen}, "position_context": {"fen": fen}, "move_facts": {"variation": []}, "elapsed_ms": 10, "board_directives": [] if options["intent"] == "hint" else [{"action": "add arrow", "from": "g1", "to": "f3", "fen": fen}]}
+        return {
+            "engine_evidence": {"id": "analysis-1"},
+            "position_reference": {"fen": fen},
+            "position_context": {"fen": fen},
+            "move_facts": {"variation": []},
+            "elapsed_ms": 10,
+            "board_directives": [] if options["intent"] == "hint" else [{"action": "add arrow", "from": "g1", "to": "f3", "fen": fen}]
+        }
 
     live = create_workspace(
         games,
@@ -319,7 +335,14 @@ def test_cached_turn_supersedes_an_inflight_hint(games):
             started.set()
             assert release.wait(5)
 
-        return {"engine_evidence": {"id": "cached"}, "position_reference": {"fen": fen}, "position_context": {"fen": fen}, "move_facts": {"variation": []}, "elapsed_ms": 1, "board_directives": []}
+        return {
+            "engine_evidence": {"id": "cached"},
+            "position_reference": {"fen": fen},
+            "position_context": {"fen": fen},
+            "move_facts": {"variation": []},
+            "elapsed_ms": 1,
+            "board_directives": []
+        }
 
     live = create_workspace(
         games,
@@ -355,7 +378,14 @@ def test_teaching_cannot_publish_after_position_changes(games):
         started.set()
         assert release.wait(5)
 
-        return {"engine_evidence": {"id": "old"}, "position_reference": {"fen": fen}, "position_context": {"fen": fen}, "move_facts": {"variation": []}, "elapsed_ms": 10, "board_directives": []}
+        return {
+            "engine_evidence": {"id": "old"},
+            "position_reference": {"fen": fen},
+            "position_context": {"fen": fen},
+            "move_facts": {"variation": []},
+            "elapsed_ms": 10,
+            "board_directives": []
+        }
 
     live = create_workspace(
         games,

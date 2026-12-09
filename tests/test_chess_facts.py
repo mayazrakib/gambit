@@ -272,7 +272,16 @@ def test_bounds_cannot_produce_a_grade_and_malformed_pv_is_rejected():
         )
 
 def test_legacy_response_adapter_preserves_user_text_and_removes_generated_prose():
-    source = {"schema_version": 1, "fen": chess.STARTING_FEN, "speech_plan": {"response_text": "Invented explanation"}, "observed_changes": ["Old explanation"], "caveat": "Old caveat", "user_text": {"question": "Why Bb5?"}, "reasoning": "My reasoning", "source_text": {"message": "Attributed quotation"}}
+    source = {
+        "schema_version": 1,
+        "fen": chess.STARTING_FEN,
+        "speech_plan": {"response_text": "Invented explanation"},
+        "observed_changes": ["Old explanation"],
+        "caveat": "Old caveat",
+        "user_text": {"question": "Why Bb5?"},
+        "reasoning": "My reasoning",
+        "source_text": {"message": "Attributed quotation"}
+    }
     result = validate_public_result(source)
     assert result["schema_version"] == 3
     assert "speech_plan" not in result
