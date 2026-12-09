@@ -92,7 +92,12 @@ export function bind_controls(
         (event) => {
             const target = event.target as HTMLElement;
 
-            if (target.closest("input, select, textarea, dialog") || event.metaKey || event.ctrlKey || event.altKey || event.repeat) {
+            if (target.closest(`
+                input,
+                select,
+                textarea,
+                dialog
+            `) || event.metaKey || event.ctrlKey || event.altKey || event.repeat) {
                 return;
             }
 
