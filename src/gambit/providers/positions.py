@@ -56,7 +56,12 @@ def read_tablebase(
             board,
             has_history
         ),
-        'limitation_codes': ['fifty_move_rule_applies', 'dtz_is_not_dtm', 'provider_category_conditions_apply', *([] if has_history and board.root().fen() == chess.STARTING_FEN else ['prior_repetition_history_unknown'])]
+        'limitation_codes': [
+            'fifty_move_rule_applies',
+            'dtz_is_not_dtm',
+            'provider_category_conditions_apply',
+            *([] if has_history and board.root().fen() == chess.STARTING_FEN else ['prior_repetition_history_unknown'])
+        ]
     }
 
 def read_cloud(

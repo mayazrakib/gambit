@@ -3,7 +3,18 @@ import sqlite3
 from pathlib import Path
 
 LEGACY_TABLES = {'record', 'analysis_cache', 'puzzle', 'game', 'game_position', 'import_checkpoint', 'position_evaluation'}
-LEGACY_NAMES = {'datasets.json', 'downloads.json', 'capacity.json', 'capacity.lock', 'download.lock', 'import.lock', 'storage.lock', 'reservations.json', 'downloads.log'}
+
+LEGACY_NAMES = {
+    'datasets.json',
+    'downloads.json',
+    'capacity.json',
+    'capacity.lock',
+    'download.lock',
+    'import.lock',
+    'storage.lock',
+    'reservations.json',
+    'downloads.log'
+}
 
 def is_owned_database(path: Path) -> bool:
     try:

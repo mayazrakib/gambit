@@ -11,7 +11,29 @@ from pydantic import BaseModel, ConfigDict, Field
 from gambit.api.fact_contracts import FactQueryResult, MoveObservation, PositionReference
 from gambit.game.position import build_board, get_position_reference
 
-REMOVED_FIELDS = frozenset({"speech_plan", "response_text", "model_instructions", "purpose_guidance", "interpretation_rule", "interpretation", "explanation", "next_question", "next_step", "question", "message", "grouping", "feasibility", "unresolved", "spoken", "continuation_rule", "speech_rate", "voice", "prompt", "selection"})
+REMOVED_FIELDS = frozenset({
+    "speech_plan",
+    "response_text",
+    "model_instructions",
+    "purpose_guidance",
+    "interpretation_rule",
+    "interpretation",
+    "explanation",
+    "next_question",
+    "next_step",
+    "question",
+    "message",
+    "grouping",
+    "feasibility",
+    "unresolved",
+    "spoken",
+    "continuation_rule",
+    "speech_rate",
+    "voice",
+    "prompt",
+    "selection"
+})
+
 LIMITATION_FIELDS = frozenset({"caveat", "interpretation_caveat", "practical_caveat", "played_move_caveat", "validation"})
 
 class StructuredResponse(BaseModel):

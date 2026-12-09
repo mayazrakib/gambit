@@ -18,7 +18,15 @@ class OpponentSettings:
     hash_mb: int = 32
 
     def __post_init__(self):
-        if self.player_color not in ("white", "black") or self.strength_mode not in ("skill", "elo", "full") or self.budget_mode not in ("time", "depth", "nodes"):
+        if self.player_color not in ("white", "black") or self.strength_mode not in (
+            "skill",
+            "elo",
+            "full"
+        ) or self.budget_mode not in (
+            "time",
+            "depth",
+            "nodes"
+        ):
             raise ValueError("Choose a valid color, strength mode, and search budget.")
 
         for name, lower, upper in (

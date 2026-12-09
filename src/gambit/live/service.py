@@ -196,7 +196,16 @@ class LiveWorkspace:
                 'elapsed_ms': elapsed_ms
             }
 
-        response = {name: deepcopy(report[name]) for name in ('schema_version', 'response_mode', 'is_compact', 'position_context', 'engine_evidence', 'move_facts', 'position_reference', 'limitation_codes') if name in report}
+        response = {name: deepcopy(report[name]) for name in (
+            'schema_version',
+            'response_mode',
+            'is_compact',
+            'position_context',
+            'engine_evidence',
+            'move_facts',
+            'position_reference',
+            'limitation_codes'
+        ) if name in report}
 
         for name in ('candidate_comparisons', 'tablebase_evidence'):
             if report.get(name):

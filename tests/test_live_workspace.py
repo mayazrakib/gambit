@@ -180,7 +180,13 @@ def test_annotations_are_atomic_bounded_and_separate_from_moves(games):
     assert annotated["event_sequence"] == 1
     assert annotated["fen"] == chess.STARTING_FEN
 
-    for marks in ([{"from": "z9"}], [{"from": "e4", "to": "x1"}], [{"from": "e4", "color": "purple"}], [{"from": "e4", "unknown": "bad"}], [{"from": "e4"}] * 33):
+    for marks in (
+        [{"from": "z9"}],
+        [{"from": "e4", "to": "x1"}],
+        [{"from": "e4", "color": "purple"}],
+        [{"from": "e4", "unknown": "bad"}],
+        [{"from": "e4"}] * 33
+    ):
         with pytest.raises(ValueError):
             games.annotate(
                 game["game_id"],

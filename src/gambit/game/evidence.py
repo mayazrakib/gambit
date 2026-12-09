@@ -35,7 +35,14 @@ class Evidence:
     ) -> dict:
         sections = ['facts', 'analysis'] if sections is None else sections
 
-        if not sections or len(sections) > 6 or len(set(sections)) != len(sections) or set(sections) - {'facts', 'analysis', 'openings', 'statistics', 'cloud', 'tablebase'}:
+        if not sections or len(sections) > 6 or len(set(sections)) != len(sections) or set(sections) - {
+            'facts',
+            'analysis',
+            'openings',
+            'statistics',
+            'cloud',
+            'tablebase'
+        }:
             raise ValueError('Select distinct supported evidence sections.')
 
         board = build_board(
