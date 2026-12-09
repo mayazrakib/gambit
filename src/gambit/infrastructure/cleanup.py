@@ -26,7 +26,11 @@ def is_owned_database(path: Path) -> bool:
             path.as_uri() + '?mode=ro&immutable=1',
             uri=True
         ) as connection:
-            tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+            tables = {row[0] for row in connection.execute("""
+                SELECT name
+                FROM sqlite_master
+                WHERE type = 'table'
+            """)}
 
         return bool(tables & LEGACY_TABLES)
     except (OSError, sqlite3.Error):
