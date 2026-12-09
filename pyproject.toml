@@ -28,7 +28,7 @@ vision = [
 [dependency-groups]
 dev = [
     "libcst>=1.9.0",
-    "pytest>=8",
+    "pytest>=9.2.0",
     "pytest-asyncio>=1",
     "ruff>=0.12"
 ]
