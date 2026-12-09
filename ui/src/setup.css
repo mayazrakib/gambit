@@ -60,7 +60,8 @@ dialog::backdrop {
     margin: 12px 0;
 }
 
-.form_grid label, .advanced_settings > label {
+.form_grid label,
+.advanced_settings > label {
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -68,7 +69,9 @@ dialog::backdrop {
     color: var(--primary);
 }
 
-dialog select, dialog input[type="number"], dialog textarea {
+dialog select,
+dialog input[type="number"],
+dialog textarea {
     width: 100%;
     min-height: 36px;
     padding: 8px 10px;

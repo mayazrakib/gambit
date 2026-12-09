@@ -12,7 +12,8 @@
     gap: 48px;
 }
 
-.board_panel, .sidebar {
+.board_panel,
+.sidebar {
     min-width: 0;
 }
 
@@ -37,7 +38,9 @@
     font-size: 14.3px;
 }
 
-#opponent_summary, #player_color, #position_status {
+#opponent_summary,
+#player_color,
+#position_status {
     color: var(--muted);
 }
 
@@ -78,7 +81,8 @@ chess-board {
     font-size: 14.3px;
 }
 
-.board_toolbar, .button_row {
+.board_toolbar,
+.button_row {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -211,7 +215,8 @@ chess-board {
     color: var(--muted);
 }
 
-.moves_header, .move_row {
+.moves_header,
+.move_row {
     display: grid;
     grid-template-columns: 36px 1fr 1fr;
     align-items: center;

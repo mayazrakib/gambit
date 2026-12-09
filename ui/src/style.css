@@ -20,16 +20,23 @@ body {
     margin: 0;
 }
 
-h1, h2, p {
+h1,
+h2,
+p {
     margin: 0;
 }
 
-button, input, select, textarea {
+button,
+input,
+select,
+textarea {
     font: inherit;
     color: inherit;
 }
 
-button, summary, select {
+button,
+summary,
+select {
     cursor: pointer;
 }
 
@@ -81,7 +88,8 @@ h2 {
     line-height: 1.4;
 }
 
-.game_controls, .connection {
+.game_controls,
+.connection {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -111,7 +119,8 @@ h2 {
     background: #9b6119;
 }
 
-.button, .icon_button {
+.button,
+.icon_button {
     min-height: 36px;
     border: 1px solid var(--border);
     border-radius: 4px;
@@ -132,7 +141,8 @@ h2 {
     border-color: var(--foreground);
 }
 
-.secondary:hover:not(:disabled), .icon_button:hover {
+.secondary:hover:not(:disabled),
+.icon_button:hover {
     background: var(--secondary);
     border-color: var(--input);
 }
@@ -186,7 +196,9 @@ h2 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
         animation: none !important;
         transition: none !important;
         scroll-behavior: auto !important;
