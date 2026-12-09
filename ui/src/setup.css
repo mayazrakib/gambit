@@ -1,5 +1,8 @@
 dialog {
-    width: min(560px, calc(100vw - 24px));
+    width: min(
+        560px,
+        calc(100vw - 24px)
+    );
     max-height: calc(100dvh - 24px);
     padding: 20px;
     border: 1px solid var(--input);

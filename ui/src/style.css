@@ -52,7 +52,10 @@ code {
 }
 
 .workspace {
-    width: min(100%, 1104px);
+    width: min(
+        100%,
+        1104px
+    );
     margin: auto;
     padding: 48px 32px;
 }
