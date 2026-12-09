@@ -1,6 +1,13 @@
 .workspace_grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 336px);
+    grid-template-columns: minmax(
+        0,
+        1fr
+    )
+        minmax(
+        280px,
+        336px
+    );
     align-items: start;
     gap: 48px;
 }
@@ -274,7 +281,10 @@ chess-board {
 
 @media (max-width: 760px) {
     .workspace_grid {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(
+            0,
+            1fr
+        );
         gap: 32px;
     }
 
@@ -284,7 +294,10 @@ chess-board {
     }
 
     .sidebar {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(
+            0,
+            1fr
+        );
     }
 
     .button {
