@@ -21,7 +21,15 @@ class OpponentSettings:
         if self.player_color not in ("white", "black") or self.strength_mode not in ("skill", "elo", "full") or self.budget_mode not in ("time", "depth", "nodes"):
             raise ValueError("Choose a valid color, strength mode, and search budget.")
 
-        for name, lower, upper in (("skill_level", 0, 20), ("target_elo", 100, 4000), ("think_time_ms", 50, 5000), ("depth", 1, 24), ("nodes", 100, 2000000), ("threads", 1, 8), ("hash_mb", 16, 512)):
+        for name, lower, upper in (
+            ("skill_level", 0, 20),
+            ("target_elo", 100, 4000),
+            ("think_time_ms", 50, 5000),
+            ("depth", 1, 24),
+            ("nodes", 100, 2000000),
+            ("threads", 1, 8),
+            ("hash_mb", 16, 512)
+        ):
             value = getattr(
                 self,
                 name
