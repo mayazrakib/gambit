@@ -20,7 +20,13 @@ def read_opening(
     for entry in payload['moves'][:options.limit]:
         move = board.parse_uci(entry['uci'])
         counts = Outcomes.model_validate(entry).model_dump()
-        moves.append({'uci': move.uci(), 'san': board.san(move), **counts, 'sample_size': sum(counts.values()), 'average_rating': entry.get('averageRating')})
+        moves.append({
+            'uci': move.uci(),
+            'san': board.san(move),
+            **counts,
+            'sample_size': sum(counts.values()),
+            'average_rating': entry.get('averageRating')
+        })
 
     return {
         'status': 'available' if sum(outcomes.values()) else 'empty',

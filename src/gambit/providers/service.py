@@ -51,7 +51,12 @@ class Providers:
         if options.population == 'masters' and (options.ratings is not None or options.speeds is not None):
             raise ValueError('Rating and speed filters apply only to the Lichess population.')
 
-        params = {'fen': fen, 'play': ','.join((move.uci() for move in board.move_stack)), 'moves': options.limit, 'topGames': options.example_limit}
+        params = {
+            'fen': fen,
+            'play': ','.join((move.uci() for move in board.move_stack)),
+            'moves': options.limit,
+            'topGames': options.example_limit
+        }
 
         for name in ('since', 'until'):
             value = getattr(

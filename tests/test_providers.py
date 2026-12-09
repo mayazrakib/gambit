@@ -44,7 +44,13 @@ def test_opening_statistics_preserve_population_and_validate_moves(provider_fact
 
         return httpx.Response(
             200,
-            json={'white': 5, 'draws': 3, 'black': 2, 'moves': [{'uci': 'e2e4', 'white': 3, 'draws': 2, 'black': 1}], 'topGames': [{'id': 'abcdefgh'}]}
+            json={
+                'white': 5,
+                'draws': 3,
+                'black': 2,
+                'moves': [{'uci': 'e2e4', 'white': 3, 'draws': 2, 'black': 1}],
+                'topGames': [{'id': 'abcdefgh'}]
+            }
         )
 
     providers = provider_factory(handler)
@@ -120,7 +126,12 @@ def test_cloud_results_preserve_unknown_metadata_and_validate_pv(provider_factor
 def test_puzzles_hide_all_solution_paths_until_reveal(provider_factory):
     providers = provider_factory(lambda _: httpx.Response(
         200,
-        json={'game': {'pgn': '1. e4 e5 *', 'id': 'abcdefgh'}, 'puzzle': {'id': 'abc12', 'rating': 1500, 'themes': ['fork'], 'solution': ['g1f3', 'b8c6']}}
+        json={'game': {'pgn': '1. e4 e5 *', 'id': 'abcdefgh'}, 'puzzle': {
+            'id': 'abc12',
+            'rating': 1500,
+            'themes': ['fork'],
+            'solution': ['g1f3', 'b8c6']
+        }}
     ))
 
     hidden = providers.puzzle('abc12')

@@ -304,4 +304,11 @@ def test_generated_observation_types_and_query_results_fail_closed():
         validate_public_result(observation)
 
     with pytest.raises(ValidationError):
-        validate_public_result({"query_index": 0, "query": {}, "status": "probably", "evidence": None, "reason_code": None, "evidence_kind": "rules_verified"})
+        validate_public_result({
+            "query_index": 0,
+            "query": {},
+            "status": "probably",
+            "evidence": None,
+            "reason_code": None,
+            "evidence_kind": "rules_verified"
+        })

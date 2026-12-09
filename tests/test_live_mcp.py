@@ -87,7 +87,11 @@ async def test_live_mcp_teaching_annotations_deltas_and_stale_rejection(tmp_path
 
                     marked = await session.call_tool(
                         'annotate_live_game',
-                        {'game_id': game['game_id'], 'expected_revision': 0, 'marks': [{'from': 'e4', 'color': 'green'}, {'from': 'g1', 'to': 'f3'}]}
+                        {
+                            'game_id': game['game_id'],
+                            'expected_revision': 0,
+                            'marks': [{'from': 'e4', 'color': 'green'}, {'from': 'g1', 'to': 'f3'}]
+                        }
                     )
 
                     assert not marked.is_error

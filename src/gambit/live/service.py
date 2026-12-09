@@ -202,7 +202,12 @@ class LiveWorkspace:
             if report.get(name):
                 response[name] = deepcopy(report[name])
 
-        response.update({'live_game': live_game, 'annotations_applied': len(marks), 'elapsed_ms': elapsed_ms, 'is_cached': cached is not None})
+        response.update({
+            'live_game': live_game,
+            'annotations_applied': len(marks),
+            'elapsed_ms': elapsed_ms,
+            'is_cached': cached is not None
+        })
         response['position_reference'].update(live_game)
 
         return response

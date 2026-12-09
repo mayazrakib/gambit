@@ -178,7 +178,13 @@ class Evidence:
                 first_line[0]
             )
 
-            report['board_directives'] = [{'action': 'add arrow', 'from': move.uci()[:2], 'to': move.uci()[2:4], 'fen': board.fen(), 'source': 'engine'}]
+            report['board_directives'] = [{
+                'action': 'add arrow',
+                'from': move.uci()[:2],
+                'to': move.uci()[2:4],
+                'fen': board.fen(),
+                'source': 'engine'
+            }]
 
         if intent == 'compare' and not board.is_game_over():
             selected = candidates or [move.uci() for move in list(board.legal_moves)[:2]]

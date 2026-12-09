@@ -775,7 +775,14 @@ class AnalysisService:
             self.jobs = {key: pair for key, pair in self.jobs.items() if not pair[0].done()}
             job_id = str(uuid4())
             cancellation = threading.Event()
-            job = {"id": job_id, "status": "queued", "completed_searches": 0, "pgn": pgn, "should_review": should_review, "schema_version": 3}
+            job = {
+                "id": job_id,
+                "status": "queued",
+                "completed_searches": 0,
+                "pgn": pgn,
+                "should_review": should_review,
+                "schema_version": 3
+            }
 
             self.store.put(
                 "job",
